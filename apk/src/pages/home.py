@@ -12,22 +12,6 @@ from pages.pasta_global import*
 pasta_global = pages.pasta_global.pasta_global()
 def inicial (page):
     page.clean()
-    page.add(
-        ft.AppBar(bgcolor=ft.Colors.TRANSPARENT,leading_width=100,
-            title=ft.Container(
-            margin=ft.margin.only(top=0,left=0,right=0),
-            content=ft.Container(blur=(10,10),alignment=ft.alignment.bottom_center,
-                padding=ft.padding.only(left=-10, right=-10, bottom=10),
-                content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
-                    controls=[
-                        ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: pages.configs.configs(page),icon_size=30),
-                        ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=23,weight=ft.FontWeight.BOLD,text_align=ft.TextAlign.CENTER),
-                        ft.Icon(name=ft.Icons.HOME_ROUNDED,color=ft.Colors.WHITE,size=30)],
-            ),
-        ),
-    ),
-        )
-    )
     page.floating_action_button = None
     if os.path.exists(os.path.join(pasta_global, "bright_mode.txt")):
         with open(os.path.join(pasta_global, "bright_mode.txt"), "r") as file:
@@ -124,6 +108,18 @@ def inicial (page):
                     controls=menu
                 )
             ]))
-        ])
+        ]),
+        ft.Container(height=100,
+        margin=ft.margin.only(top=0,left=0,right=0),
+        content=ft.Container(blur=(10,10),alignment=ft.alignment.bottom_center,
+            padding=ft.padding.only(left=-10, right=-10, bottom=10),
+            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
+                controls=[
+                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: pages.configs.configs(page),icon_size=30),
+                    ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=23,weight=ft.FontWeight.BOLD,text_align=ft.TextAlign.CENTER),
+                    ft.Icon(name=ft.Icons.HOME_ROUNDED,color=ft.Colors.WHITE,size=30)],
+            ),
+        ),
+    ),
     ], expand=True))
 
