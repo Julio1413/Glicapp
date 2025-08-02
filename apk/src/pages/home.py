@@ -2,7 +2,6 @@ import flet as ft
 import os
 from pages.configs import *
 from pages.hipoe import *
-from pages.model import* 
 from pages.hipoe import* 
 from pages.graficos import* 
 from pages.relatorio import* 

@@ -218,12 +218,16 @@ def configs(page):
     )
     with open(os.path.join(pasta_global, "bright_mode.txt"), "r") as file:
         bright_options.selected_index = int(file.read())
+    ph = ft.PermissionHandler()
+    page.overlay.append(ph)
     #construção da página
     page.add(ft.Column(spacing=10,controls=[
         ft.Divider(height=0.5),
         ft.ElevatedButton(text='Cor de fundo',icon=ft.Icons.COLOR_LENS_ROUNDED,width=200,on_click=color_config),
         ft.Divider(height=0.5),
         ft.ElevatedButton(text='Editar dados',icon=ft.Icons.INFO_ROUNDED,width=200,on_click=editar_dados),
+        ft.Divider(height=0.5),
+        ft.ElevatedButton(text='Abrir configurações do app',icon=ft.Icons.SETTINGS_ROUNDED,width=200,on_click=lambda _: ph.open_app_settings()),
         ft.Divider(height=0.5),
         bright_options,
         ft.Divider(height=0.5),

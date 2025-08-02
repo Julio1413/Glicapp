@@ -84,34 +84,32 @@ def relatorio(page):
 
     file_picker.on_result = on_result_pdf
 
-    def salvar_pdf(_: ft.ControlEvent):
+    def salvar_pdf(e: ft.ControlEvent, page: ft.Page):
+        ph = ft.PermissionHandler()
+        page.overlay.append(ph)
+        page.update()
+
+        # Verifica permissão inicialmente
+        if not ph.check_permission(ft.PermissionType.MANAGE_EXTERNAL_STORAGE):
+            ph.request_permission(ft.PermissionType.MANAGE_EXTERNAL_STORAGE)
+            page.update()
+
+            # Verifica novamente após a solicitação
+            if not ph.check_permission(ft.PermissionType.MANAGE_EXTERNAL_STORAGE):
+                page.snack_bar = ft.SnackBar(
+                    content=ft.Text("Permissão de armazenamento negada!"),
+                    bgcolor=ft.colors.RED
+                )
+                page.snack_bar.open = True
+                page.update()
+                return
+
         file_picker.save_file(
             dialog_title="Salvar Relatório em PDF",
             file_name="relatorio_glicemia.pdf",
             allowed_extensions=["pdf"]
         )
-
-    # ...
-    # AQUI VOCÊ CONTINUA COM O RESTO DO SEU CÓDIGO DA INTERFACE NORMALMENTE
-    # Adicione o item no CupertinoActionSheet:
-    sheet = ft.CupertinoBottomSheet(
-        ft.CupertinoActionSheet(
-            title=ft.Text("Ferramentas para os relatórios", size=15),
-            cancel=ft.CupertinoActionSheetAction(
-                content=ft.Text("Cancelar"), on_click=lambda e: toggle_sheet(e)
-            ),
-            actions=[
-                ft.CupertinoActionSheetAction(
-                    content=ft.Row(alignment=ft.MainAxisAlignment.START, controls=[
-                        ft.Icon(name=ft.Icons.PICTURE_AS_PDF_ROUNDED),
-                        ft.Text("Exportar como PDF", expand=True)
-                    ]),
-                    on_click=salvar_pdf
-                )
-            ]
-        )
-    )
-    page.overlay.append(sheet)
+        page.update()
 
 
     def carregar_relatorio():
@@ -291,7 +289,7 @@ def relatorio(page):
                     content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
                                    [ft.Icon(name=ft.Icons.PICTURE_AS_PDF_ROUNDED),
                                     ft.Text("Gerar PDF com relatório", text_align=ft.TextAlign.CENTER, expand=True)]),
-                    on_click=lambda e: salvar_pdf(page),
+                    on_click=lambda e: salvar_pdf(e,page),
                 ),
                 
             ],
