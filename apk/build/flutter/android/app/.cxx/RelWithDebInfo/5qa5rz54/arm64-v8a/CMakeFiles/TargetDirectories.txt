@@ -1,2 +1,0 @@
-/home/julio/codigos/glicapp/apk/build/flutter/android/app/.cxx/RelWithDebInfo/5qa5rz54/arm64-v8a/CMakeFiles/edit_cache.dir
-/home/julio/codigos/glicapp/apk/build/flutter/android/app/.cxx/RelWithDebInfo/5qa5rz54/arm64-v8a/CMakeFiles/rebuild_cache.dir
