@@ -12,7 +12,6 @@ def bem_vindo_glicapp(page):
     snack = ft.SnackBar(content=ft.Text('Bem vindo(a) ao Glicapp!'),bgcolor=ft.Colors.GREEN,open=True)
     page.open(snack)
     page.update()
-#paginas
 
 def main (page= ft.Page):
     page.title = "Glicapp"

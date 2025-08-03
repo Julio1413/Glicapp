@@ -16,25 +16,24 @@ def relatorio(page):
     # Declarar FilePicker e configurar callback depois
     file_picker = ft.FilePicker()
     page.overlay.append(file_picker)
-    page.update()
 
     def on_result_pdf(e: ft.FilePickerResultEvent):
         if e.path:
             try:
                 with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
-                    nome = file.read()
+                    nome = file.read().strip()
                 with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
-                    telefone = file.read()
+                    telefone = file.read().strip()
                 with open(os.path.join(pasta_global, "email.txt"), "r") as file:
-                    email = file.read()
+                    email = file.read().strip()
                 with open(os.path.join(pasta_global, "dia_nascimento.txt"), "r") as file:
-                    dia = file.read()
+                    dia = file.read().strip()
                 with open(os.path.join(pasta_global, "mes_nascimento.txt"), "r") as file:
-                    mes = file.read()
+                    mes = file.read().strip()
                 with open(os.path.join(pasta_global, "ano_nascimento.txt"), "r") as file:
-                    ano = file.read()
+                    ano = file.read().strip()
                 with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
-                    historico = file.read()
+                    historico = file.read().strip()
 
                 data_nasc = f"{dia}/{mes}/{ano}"
 
@@ -60,7 +59,7 @@ def relatorio(page):
                 y = pdf.get_y()
                 col = 0
 
-                for line in historico.strip().splitlines():
+                for line in historico.splitlines():
                     if col == 0:
                         if y > 270:
                             pdf.add_page()
@@ -76,40 +75,21 @@ def relatorio(page):
                         col = 0
 
                 pdf.output(e.path)
-                page.snack_bar = ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN)
+                page.snack_bar = ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.colors.GREEN)
             except Exception as erro:
-                page.snack_bar = ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED)
+                page.snack_bar = ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.colors.RED)
+
             page.snack_bar.open = True
             page.update()
 
     file_picker.on_result = on_result_pdf
 
-    def salvar_pdf(e: ft.ControlEvent, page: ft.Page):
-        ph = ft.PermissionHandler()
-        page.overlay.append(ph)
-        page.update()
-
-        # Verifica permissão inicialmente
-        if not ph.check_permission(ft.PermissionType.MANAGE_EXTERNAL_STORAGE):
-            ph.request_permission(ft.PermissionType.MANAGE_EXTERNAL_STORAGE)
-            page.update()
-
-            # Verifica novamente após a solicitação
-            if not ph.check_permission(ft.PermissionType.MANAGE_EXTERNAL_STORAGE):
-                page.snack_bar = ft.SnackBar(
-                    content=ft.Text("Permissão de armazenamento negada!"),
-                    bgcolor=ft.colors.RED
-                )
-                page.snack_bar.open = True
-                page.update()
-                return
-
+    def salvar_pdf(e):
         file_picker.save_file(
             dialog_title="Salvar Relatório em PDF",
             file_name="relatorio_glicemia.pdf",
             allowed_extensions=["pdf"]
         )
-        page.update()
 
 
     def carregar_relatorio():
@@ -241,9 +221,9 @@ def relatorio(page):
                         on_click=lambda _: pages.home.inicial(page),
                     ),
                     ft.Text(
-                        value="Relatórios de Glicemia",
+                        value="Relatório de Glicemia",
                         color=ft.Colors.WHITE,
-                        size=23,
+                        size=20,
                         weight=ft.FontWeight.BOLD,
                         text_align=ft.TextAlign.CENTER,
                     ),
@@ -289,7 +269,7 @@ def relatorio(page):
                     content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
                                    [ft.Icon(name=ft.Icons.PICTURE_AS_PDF_ROUNDED),
                                     ft.Text("Gerar PDF com relatório", text_align=ft.TextAlign.CENTER, expand=True)]),
-                    on_click=lambda e: salvar_pdf(e,page),
+                    on_click=salvar_pdf,
                 ),
                 
             ],

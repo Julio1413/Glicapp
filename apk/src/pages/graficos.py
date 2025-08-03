@@ -21,7 +21,7 @@ def graficos(page):
                     ft.Text(
                         value="Gráficos de glicemia",
                         color=ft.Colors.WHITE,
-                        size=23,
+                        size=20,
                         weight=ft.FontWeight.BOLD,
                         text_align=ft.TextAlign.CENTER,
                     ),

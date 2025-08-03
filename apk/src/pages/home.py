@@ -5,7 +5,6 @@ from pages.hipoe import *
 from pages.hipoe import* 
 from pages.graficos import* 
 from pages.relatorio import* 
-from pages.notas import* 
 from pages.glicapp import* 
 from pages.pasta_global import* 
 pasta_global = pages.pasta_global.pasta_global()
@@ -45,7 +44,7 @@ def inicial (page):
                 ft.Icon(name=ft.Icons.MEDICAL_INFORMATION_ROUNDED, size=100, color=icon_color),
                 ]),
             ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text("Cálculo e histórico", size=12, text_align=ft.TextAlign.CENTER)
+                ft.Text("Controle do diabetes", size=12, text_align=ft.TextAlign.CENTER)
                 ]),
         ])
     )
@@ -73,7 +72,7 @@ def inicial (page):
                 ft.Icon(name=ft.Icons.INSIGHTS, size=100, color=icon_color),
                 ]),
             ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(f"Gráficos de glicemia.", size=12, text_align=ft.TextAlign.CENTER)
+                ft.Text(f"Gráficos de glicemia", size=12, text_align=ft.TextAlign.CENTER)
                 ]),
         ])
     )
@@ -87,7 +86,7 @@ def inicial (page):
                 ft.Icon(name=ft.Icons.DESCRIPTION_ROUNDED, size=100, color=icon_color),
                 ]),
             ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(f"Relatótio de glicemia.", size=12, text_align=ft.TextAlign.CENTER)
+                ft.Text(f"Relatório de glicemia", size=12, text_align=ft.TextAlign.CENTER)
                 ]),
         ])
     )
@@ -108,14 +107,13 @@ def inicial (page):
                 )
             ]))
         ]),
-        ft.Container(height=100,
-        margin=ft.margin.only(top=0,left=0,right=0),
+        ft.Container(height=100, 
         content=ft.Container(blur=(10,10),alignment=ft.alignment.bottom_center,
             padding=ft.padding.only(left=-10, right=-10, bottom=10),
             content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
                 controls=[
-                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: pages.configs.configs(page),icon_size=30),
-                    ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=23,weight=ft.FontWeight.BOLD,text_align=ft.TextAlign.CENTER),
+                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: pages.configs.configs(page)),
+                    ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
                     ft.Icon(name=ft.Icons.HOME_ROUNDED,color=ft.Colors.WHITE,size=30)],
             ),
         ),

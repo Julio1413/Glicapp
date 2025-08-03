@@ -90,7 +90,7 @@ def hipoe(page):
             content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
                 controls=[
                     ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: pages.home.inicial(page)),
-                    ft.Text(value="Extremos de glicemia",color=ft.Colors.WHITE,size=23,weight=ft.FontWeight.BOLD,text_align=ft.TextAlign.CENTER),
+                    ft.Text(value="Extremos de glicemia",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
                     ft.Icon(name=ft.Icons.LOCAL_FIRE_DEPARTMENT,size=30,color=ft.Colors.WHITE)],
             ),
             height=50,

@@ -181,11 +181,11 @@ def configs(page):
         margin=ft.margin.only(top=30),
         content=ft.Container( padding=ft.padding.only(left=10, right=10, bottom=10),
             border_radius=ft.border_radius.all(20),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
                 controls=[
                     ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: pages.home.inicial(page)),
-                    ft.Text(value="Configurações do app",color=ft.Colors.WHITE,size=23,weight=ft.FontWeight.BOLD,text_align=ft.TextAlign.CENTER),
-                    ft.Icon(name=ft.Icons.SETTINGS,color=ft.Colors.GREY,size=30,)],
+                    ft.Text(value="Configurações",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD,text_align=ft.TextAlign.CENTER),
+                    ft.Icon(name=ft.Icons.SETTINGS,size=30,color=ft.Colors.WHITE)],
             ),
             height=50,
         ),
@@ -207,9 +207,10 @@ def configs(page):
         page.update()
 
     bright_options = ft.CupertinoSlidingSegmentedButton(
+        width=page.width,
         selected_index=0,
-        on_change=definir_tema,
-        padding=ft.padding.symmetric(0, 10),
+        on_change=definir_tema,thumb_color=ft.Colors.BLUE_700,
+        padding=ft.padding.symmetric(7, 7),
         controls=[
             ft.Text("Auto"),
             ft.Text("Escuro"),
@@ -223,11 +224,11 @@ def configs(page):
     #construção da página
     page.add(ft.Column(spacing=10,controls=[
         ft.Divider(height=0.5),
-        ft.ElevatedButton(text='Cor de fundo',icon=ft.Icons.COLOR_LENS_ROUNDED,width=200,on_click=color_config),
+        ft.ElevatedButton(text='Cor de fundo',icon=ft.Icons.COLOR_LENS_ROUNDED,width=page.width,on_click=color_config),
         ft.Divider(height=0.5),
-        ft.ElevatedButton(text='Editar dados',icon=ft.Icons.INFO_ROUNDED,width=200,on_click=editar_dados),
+        ft.ElevatedButton(text='Editar dados',icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados),
         ft.Divider(height=0.5),
-        ft.ElevatedButton(text='Abrir configurações do app',icon=ft.Icons.SETTINGS_ROUNDED,width=200,on_click=lambda _: ph.open_app_settings()),
+        ft.ElevatedButton(text='Abrir configurações',icon=ft.Icons.SETTINGS_ROUNDED,width=page.width,on_click=lambda _: ph.open_app_settings()),
         ft.Divider(height=0.5),
         bright_options,
         ft.Divider(height=0.5),

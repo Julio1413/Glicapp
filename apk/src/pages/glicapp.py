@@ -19,8 +19,8 @@ def glicapp(page):
         margin=ft.margin.only(top=30), 
         content=ft.Container(padding=0,border_radius=ft.border_radius.all(10),alignment=ft.alignment.center,
             content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,controls=[
-                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:pages.home.inicial(page),icon_color=ft.Colors.WHITE,icon_size=30),
-                    ft.Text(value="Controle do diabetes",size=23, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
+                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:pages.home.inicial(page),icon_color=ft.Colors.WHITE),
+                    ft.Text(value="Controle do diabetes",size=20, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
                     ft.Icon(name=ft.Icons.BLOODTYPE_ROUNDED,color=ft.Colors.WHITE,size=30),
                     ],
             ),expand=True,
