@@ -5,7 +5,6 @@ import os
 from fpdf import FPDF
 import pages.brightness
 import pages.pasta_global
-import tools.permission_handler
 import pages.home
 import datetime as dt
 
@@ -14,84 +13,74 @@ pasta_global = pages.pasta_global.pasta_global()
 def relatorio(page):
     page.clean()
 
-    # Declarar FilePicker e configurar callback depois
-    file_picker = ft.FilePicker()
-    page.overlay.append(file_picker)
-
-    def on_result_pdf(e: ft.FilePickerResultEvent):
-        if e.path:
-            try:
-                with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
-                    nome = file.read().strip()
-                with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
-                    telefone = file.read().strip()
-                with open(os.path.join(pasta_global, "email.txt"), "r") as file:
-                    email = file.read().strip()
-                with open(os.path.join(pasta_global, "dia_nascimento.txt"), "r") as file:
-                    dia = file.read().strip()
-                with open(os.path.join(pasta_global, "mes_nascimento.txt"), "r") as file:
-                    mes = file.read().strip()
-                with open(os.path.join(pasta_global, "ano_nascimento.txt"), "r") as file:
-                    ano = file.read().strip()
-                with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
-                    historico = file.read().strip()
-
-                data_nasc = f"{dia}/{mes}/{ano}"
-
-                pdf = FPDF()
-                pdf.set_auto_page_break(auto=True, margin=15)
-                pdf.add_page()
-                pdf.set_font("Arial", size=12)
-                pdf.cell(200, 10, txt=f"Nome: {nome}", ln=True)
-                pdf.cell(200, 10, txt=f"E-mail: {email}", ln=True)
-                pdf.cell(200, 10, txt=f"Telefone: {telefone}", ln=True)
-                pdf.cell(200, 10, txt=f"Data de nascimento: {data_nasc}", ln=True)
-                pdf.cell(200, 10, txt=f"Relatório gerado: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", ln=True)
-                pdf.ln(5)
-                pdf.set_font("Arial", style="B", size=12)
-                pdf.cell(200, 10, txt="Histórico de Glicemia:", ln=True)
-                pdf.set_font("Arial", size=11)
-
-                col_width = 90
-                line_height = 8
-                margin = 10
-                x_left = margin
-                x_right = margin + col_width + 10
-                y = pdf.get_y()
-                col = 0
-
-                for line in historico.splitlines():
-                    if col == 0:
-                        if y > 270:
-                            pdf.add_page()
-                            y = 10
-                        pdf.set_xy(x_left, y)
-                        pdf.multi_cell(col_width, line_height, line)
-                        y = pdf.get_y()
-                        col = 1
-                    else:
-                        pdf.set_xy(x_right, y)
-                        pdf.multi_cell(col_width, line_height, line)
-                        y = pdf.get_y()
-                        col = 0
-
-                pdf.output(e.path)
-                page.snack_bar = ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.colors.GREEN)
-            except Exception as erro:
-                page.snack_bar = ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.colors.RED)
-
-            page.snack_bar.open = True
-            page.update()
-
-    file_picker.on_result = on_result_pdf
-
     def salvar_pdf(e):
-        file_picker.save_file(
-            dialog_title="Salvar Relatório em PDF",
-            file_name="relatorio_glicemia.pdf",
-            allowed_extensions=["pdf"]
-        )
+        try:
+            with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
+                nome = file.read().strip()
+            with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
+                telefone = file.read().strip()
+            with open(os.path.join(pasta_global, "email.txt"), "r") as file:
+                email = file.read().strip()
+            with open(os.path.join(pasta_global, "dia_nascimento.txt"), "r") as file:
+                dia = file.read().strip()
+            with open(os.path.join(pasta_global, "mes_nascimento.txt"), "r") as file:
+                mes = file.read().strip()
+            with open(os.path.join(pasta_global, "ano_nascimento.txt"), "r") as file:
+                ano = file.read().strip()
+            with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
+                historico = file.read().strip()
 
+            data_nasc = f"{dia}/{mes}/{ano}"
+
+            pdf = FPDF()
+            pdf.set_auto_page_break(auto=True, margin=15)
+            pdf.add_page()
+            pdf.set_font("Arial", size=12)
+            pdf.cell(200, 10, txt=f"Nome: {nome}", ln=True)
+            pdf.cell(200, 10, txt=f"E-mail: {email}", ln=True)
+            pdf.cell(200, 10, txt=f"Telefone: {telefone}", ln=True)
+            pdf.cell(200, 10, txt=f"Data de nascimento: {data_nasc}", ln=True)
+            pdf.cell(200, 10, txt=f"Relatório gerado: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", ln=True)
+            pdf.ln(5)
+            pdf.set_font("Arial", style="B", size=12)
+            pdf.cell(200, 10, txt="Histórico de Glicemia:", ln=True)
+            pdf.set_font("Arial", size=11)
+
+            col_width = 90
+            line_height = 8
+            margin = 10
+            x_left = margin
+            x_right = margin + col_width + 10
+            y = pdf.get_y()
+            col = 0
+
+            for line in historico.splitlines():
+                if col == 0:
+                    if y > 270:
+                        pdf.add_page()
+                        y = 10
+                    pdf.set_xy(x_left, y)
+                    pdf.multi_cell(col_width, line_height, line)
+                    y = pdf.get_y()
+                    col = 1
+                else:
+                    pdf.set_xy(x_right, y)
+                    pdf.multi_cell(col_width, line_height, line)
+                    y = pdf.get_y()
+                    col = 0
+
+            # Caminho direto na pasta_global
+            caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
+            pdf.output(caminho_pdf)
+
+            page.add(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN,open=True))
+            page.launch_url(f"file://{caminho_pdf}")  # Abre o PDF gerado
+        except Exception as erro:
+            page.add(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED,open=True))
+
+        page.update()
+
+    page.update()
     def carregar_relatorio():
         with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
                     nome_fill = file.read()
