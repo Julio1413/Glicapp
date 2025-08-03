@@ -29,6 +29,12 @@ copyright = "Copyright (C) 2025 by CubePy"
 [tool.flet.app]
 path = "src"
 
+[tool.flet]
+permissions = ["camera", "microphone","manage_external_storage","storage"]
+
+[tool.flet.android]
+split_per_abi = true
+
 [tool.uv]
 dev-dependencies = [
     "flet[all]==0.28.3",

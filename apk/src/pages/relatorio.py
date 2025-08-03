@@ -86,14 +86,10 @@ def relatorio(page):
     file_picker.on_result = on_result_pdf
 
     def salvar_pdf(e):
-        per = tools.permission_handler.PermissionHandler()
-        page.add(per)
-        page.update()
-        if (per.check_permission(tools.permission_handler.PermissionType.MANAGE_EXTERNAL_STORAGE)) == 'PermissionStatus.GRANTED':
-            file_picker.save_file(
-                dialog_title="Salvar Relatório em PDF",
-                file_name="relatorio_glicemia.pdf",
-                allowed_extensions=["pdf"]
+        file_picker.save_file(
+            dialog_title="Salvar Relatório em PDF",
+            file_name="relatorio_glicemia.pdf",
+            allowed_extensions=["pdf"]
         )
 
     def carregar_relatorio():
