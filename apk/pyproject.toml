@@ -22,18 +22,13 @@ product = "Glicapp"
 
 # company name to display in about app dialogs
 company = "CubePy"
+permissions = ["camera", "microphone","manage_external_storage","storage"]
 
 # copyright text to display in about app dialogs
 copyright = "Copyright (C) 2025 by CubePy"
 
 [tool.flet.app]
 path = "src"
-
-[tool.flet]
-permissions = ["camera", "microphone","manage_external_storage","storage"]
-
-[tool.flet.android]
-split_per_abi = true
 
 [tool.uv]
 dev-dependencies = [
@@ -46,3 +41,6 @@ package-mode = false
 
 [tool.poetry.group.dev.dependencies]
 flet = {extras = ["all"], version = "0.28.3"}
+
+[tool.flet.android]
+split_per_abi = true
