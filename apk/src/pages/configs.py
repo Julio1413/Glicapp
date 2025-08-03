@@ -234,7 +234,7 @@ def configs(page):
         ft.Divider(height=0.5),
         ft.ElevatedButton(text='Abrir configurações',icon=ft.Icons.SETTINGS_ROUNDED,width=page.width,on_click=lambda _: per.open_app_settings()),
         ft.Divider(height=0.5),
-        ft.ElevatedButton(text='Permissão de armazenamento',data=tools.permission_handler.PermissionType.MANAGE_EXTERNAL_STORAGE,icon=ft.Icons.STORAGE_ROUNDED,width=page.width,on_click=request_permission),
+        ft.ElevatedButton(text='Permissão de armazenamento',data=tools.permission_handler.PermissionType.STORAGE,icon=ft.Icons.STORAGE_ROUNDED,width=page.width,on_click=request_permission),
         ft.Divider(height=0.5),
         bright_options,
         ft.Divider(height=0.5),
