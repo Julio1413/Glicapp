@@ -1,6 +1,7 @@
 import flet as ft
 import pages.home
 import pages.pasta_global
+import tools.permission_handler
 import os
 import phonenumbers
 import re
@@ -219,8 +220,11 @@ def configs(page):
     )
     with open(os.path.join(pasta_global, "bright_mode.txt"), "r") as file:
         bright_options.selected_index = int(file.read())
-    ph = ft.PermissionHandler()
-    page.overlay.append(ph)
+    per = tools.permission_handler.PermissionHandler()
+    page.overlay.append(per)
+    def request_permission(e):
+        o = per.request_permission(e.control.data)
+        page.add(ft.SnackBar(ft.Text(f"Requested {e.control.data.name}: {o}"),open=True,bgcolor=ft.Colors.GREEN))
     #construção da página
     page.add(ft.Column(spacing=10,controls=[
         ft.Divider(height=0.5),
@@ -228,7 +232,9 @@ def configs(page):
         ft.Divider(height=0.5),
         ft.ElevatedButton(text='Editar dados',icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados),
         ft.Divider(height=0.5),
-        ft.ElevatedButton(text='Abrir configurações',icon=ft.Icons.SETTINGS_ROUNDED,width=page.width,on_click=lambda _: ph.open_app_settings()),
+        ft.ElevatedButton(text='Abrir configurações',icon=ft.Icons.SETTINGS_ROUNDED,width=page.width,on_click=lambda _: per.open_app_settings()),
+        ft.Divider(height=0.5),
+        ft.ElevatedButton(text='Permissão de armazenamento',data=tools.permission_handler.PermissionType.MANAGE_EXTERNAL_STORAGE,icon=ft.Icons.STORAGE_ROUNDED,width=page.width,on_click=request_permission),
         ft.Divider(height=0.5),
         bright_options,
         ft.Divider(height=0.5),

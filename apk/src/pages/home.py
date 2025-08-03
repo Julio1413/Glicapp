@@ -7,7 +7,9 @@ from pages.graficos import*
 from pages.relatorio import* 
 from pages.glicapp import* 
 from pages.pasta_global import* 
+
 pasta_global = pages.pasta_global.pasta_global()
+
 def inicial (page):
     page.clean()
     page.floating_action_button = None

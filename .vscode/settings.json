@@ -4,7 +4,16 @@
         "**/.svn": true,
         "**/.hg": true,
         "**/.DS_Store": true,
-        "**/Thumbs.db": true
+        "**/Thumbs.db": true,
+        "apk/src/main.spec": true,
+        "apk/src/build/main": true,
+        "apk/src/pages/storage": true,
+        "apk/src/pages/__pycache__": true
     },
-    "hide-files.files": []
+    "hide-files.files": [
+        "apk/src/main.spec",
+        "apk/src/build/main",
+        "apk/src/pages/storage",
+        "apk/src/pages/__pycache__"
+    ]
 }

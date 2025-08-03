@@ -5,6 +5,7 @@ import os
 from fpdf import FPDF
 import pages.brightness
 import pages.pasta_global
+import tools.permission_handler
 import pages.home
 import datetime as dt
 
@@ -85,12 +86,15 @@ def relatorio(page):
     file_picker.on_result = on_result_pdf
 
     def salvar_pdf(e):
-        file_picker.save_file(
-            dialog_title="Salvar Relatório em PDF",
-            file_name="relatorio_glicemia.pdf",
-            allowed_extensions=["pdf"]
+        per = tools.permission_handler.PermissionHandler()
+        page.add(per)
+        page.update()
+        if (per.check_permission(tools.permission_handler.PermissionType.MANAGE_EXTERNAL_STORAGE)) == 'PermissionStatus.GRANTED':
+            file_picker.save_file(
+                dialog_title="Salvar Relatório em PDF",
+                file_name="relatorio_glicemia.pdf",
+                allowed_extensions=["pdf"]
         )
-
 
     def carregar_relatorio():
         with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
@@ -245,7 +249,10 @@ def relatorio(page):
     def toggle_sheet(e):
         sheet.open = not sheet.open
         page.update()
+        
 
+        
+        
     sheet = ft.CupertinoBottomSheet(
         ft.CupertinoActionSheet(
             title=ft.Text("Ferramentas para os relatórios",size=15),
