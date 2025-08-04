@@ -7,7 +7,7 @@ import pages.brightness
 import pages.pasta_global
 import pages.home
 import datetime as dt
-
+import requests
 pasta_global = pages.pasta_global.pasta_global()
 
 def relatorio(page):
@@ -69,14 +69,23 @@ def relatorio(page):
                     y = pdf.get_y()
                     col = 0
 
-            # Caminho direto na pasta_global
             caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
             pdf.output(caminho_pdf)
 
-            page.add(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN,open=True))
-            page.launch_url(f"file://{caminho_pdf}")  # Abre o PDF gerado
+            # Upload para transfer.sh
+            with open(caminho_pdf, "rb") as f:
+                resposta = requests.put("https://transfer.sh/relatorio_glicemia.pdf", data=f)
+            if resposta.status_code == 200:
+                link_pdf = resposta.text.strip()
+                for i in range(30):print(link_pdf)
+                page.add(ft.SnackBar(ft.Text("PDF gerado e enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
+                page.launch_url(link_pdf)
+                page.update()
+            else:
+                page.add(ft.SnackBar(ft.Text("Erro ao enviar PDF."), bgcolor=ft.Colors.RED, open=True))
         except Exception as erro:
-            page.add(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED,open=True))
+            page.add(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED, open=True))
+            print(erro)
 
         page.update()
 
