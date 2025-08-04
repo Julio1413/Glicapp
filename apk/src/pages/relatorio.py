@@ -7,7 +7,7 @@ import pages.brightness
 import pages.pasta_global
 import pages.home
 import datetime as dt
-import requests
+import requests 
 pasta_global = pages.pasta_global.pasta_global()
 
 def relatorio(page):
@@ -69,51 +69,27 @@ def relatorio(page):
                     y = pdf.get_y()
                     col = 0
 
+            # Salvar localmente
             caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
             pdf.output(caminho_pdf)
 
-            # Upload para transfer.sh
+            # Upload para Gofile
             with open(caminho_pdf, "rb") as f:
-                resposta = requests.put("https://transfer.sh/relatorio_glicemia.pdf", data=f)
-            if resposta.status_code == 200:
-                link_pdf = resposta.text.strip()
-                for i in range(30):print(link_pdf)
-                page.add(ft.SnackBar(ft.Text("PDF gerado e enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
-                page.launch_url(link_pdf)
-                page.update()
+                files = {'file': ("relatorio_glicemia.pdf", f)}
+                resposta = requests.post("https://store1.gofile.io/uploadFile", files=files)
+
+            if resposta.status_code == 200 and resposta.json()["status"] == "ok":
+                link = resposta.json()["data"]["downloadPage"]
+                page.add(ft.SnackBar(ft.Text("PDF enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
+                page.launch_url(link)
             else:
-                page.add(ft.SnackBar(ft.Text("Erro ao enviar PDF."), bgcolor=ft.Colors.RED, open=True))
+                erro_api = resposta.json().get("status", "Erro desconhecido")
+                page.add(ft.SnackBar(ft.Text(f"Erro no upload: {erro_api}"), bgcolor=ft.Colors.RED, open=True))
         except Exception as erro:
             page.add(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED, open=True))
-            print(erro)
 
         page.update()
 
-    page.update()
-    def carregar_relatorio():
-        with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
-                    nome_fill = file.read()
-        with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
-                    tel_fill = file.read()
-        with open(os.path.join(pasta_global, "email.txt"), "r") as file:
-                    email_fill = file.read()
-        with open(os.path.join(pasta_global, "dia_nascimento.txt"), "r") as file:
-                    dia_fill = file.read()
-        with open(os.path.join(pasta_global, "mes_nascimento.txt"), "r") as file:
-                    mes_fill = file.read()
-        with open(os.path.join(pasta_global, "ano_nascimento.txt"), "r") as file:
-                    ano_fill = file.read()
-                    
-        #confere se o histórico existe e processa a informação
-        if os.path.exists(os.path.join(pasta_global, "historico.txt")):
-            with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
-                        historico = file.read()
-                    
-            relt.value = f'Nome: {nome_fill}\nData de nascimento: {dia_fill}\{mes_fill}\{ano_fill}\nTelefone: {tel_fill}\nE-mail: {email_fill}\n\nHistórico de glicemia:\n{historico}'
-        else:
-            relt.value = 'Histórico não encontrado ou excluído.'
-            page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
-        page.update()
     
     #submenus
     def send(_):
