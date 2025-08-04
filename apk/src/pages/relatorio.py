@@ -8,6 +8,12 @@ import pages.pasta_global
 import pages.home
 import datetime as dt
 import requests 
+from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, NextPageTemplate, PageBreak
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import cm
+from reportlab.lib.enums import TA_CENTER
+import os   
 pasta_global = pages.pasta_global.pasta_global()
 
 def relatorio(page):
@@ -32,49 +38,85 @@ def relatorio(page):
 
             data_nasc = f"{dia}/{mes}/{ano}"
 
-            pdf = FPDF()
-            pdf.set_auto_page_break(auto=True, margin=15)
-            pdf.add_page()
-            pdf.set_font("Arial", size=25)
-            pdf.cell(200, 10, txt="Relatório de glicemia", ln=True,align='C')
-            pdf.ln(4)
-            pdf.set_font("Arial", size=12)
-            pdf.cell(200, 10, txt=f"Nome: {nome}", ln=True)
-            pdf.cell(200, 10, txt=f"E-mail: {email}", ln=True)
-            pdf.cell(200, 10, txt=f"Telefone: {telefone}", ln=True)
-            pdf.cell(200, 10, txt=f"Data de nascimento: {data_nasc}", ln=True)
-            pdf.cell(200, 10, txt=f"Relatório gerado: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", ln=True)
-            pdf.ln(5)
-            pdf.set_font("Arial", style="B", size=12)
-            pdf.cell(200, 10, txt="Histórico de Glicemia:", ln=True)
-            pdf.set_font("Arial", size=11)
-
-            col_width = 90
-            line_height = 8
-            margin = 10
-            x_left = margin
-            x_right = margin + col_width + 10
-            y = pdf.get_y()
-            col = 0
-
-            for line in historico.splitlines():
-                if col == 0:
-                    if y > 270:
-                        pdf.add_page()
-                        y = 10
-                    pdf.set_xy(x_left, y)
-                    pdf.multi_cell(col_width, line_height, line)
-                    y = pdf.get_y()
-                    col = 1
-                else:
-                    pdf.set_xy(x_right, y)
-                    pdf.multi_cell(col_width, line_height, line)
-                    y = pdf.get_y()
-                    col = 0
-
-            # Salvar localmente
             caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
-            pdf.output(caminho_pdf)
+
+            # Estilos
+            styles = getSampleStyleSheet()
+            normal = styles["Normal"]
+            centered_title = ParagraphStyle(
+                name="CenteredTitle",
+                parent=styles["Title"],
+                alignment=TA_CENTER,
+                spaceAfter=20
+            )
+
+            footer_style = ParagraphStyle(
+                name="Footer",
+                parent=styles["Normal"],
+                fontSize=10,
+                spaceBefore=2
+            )
+
+            # Documento
+            pdf = BaseDocTemplate(
+                caminho_pdf,
+                pagesize=A4,
+                leftMargin=2 * cm,
+                rightMargin=2 * cm,
+                topMargin=2 * cm,
+                bottomMargin=2 * cm
+            )
+
+            # Frames
+            frame_full = Frame(pdf.leftMargin, pdf.bottomMargin, pdf.width, pdf.height, id='frame_full')
+
+            # Duas colunas para páginas internas
+            col_spacing = 1 * cm
+            col_width = (pdf.width - col_spacing) / 2
+            frame1 = Frame(pdf.leftMargin, pdf.bottomMargin, col_width, pdf.height, id='col1')
+            frame2 = Frame(pdf.leftMargin + col_width + col_spacing, pdf.bottomMargin, col_width, pdf.height, id='col2')
+
+            # Templates
+            template_capa = PageTemplate(id='pagina_capa', frames=[frame_full])
+            template_colunas = PageTemplate(id='paginas_colunas', frames=[frame1, frame2])
+
+            pdf.addPageTemplates([template_capa, template_colunas])
+
+            # Conteúdo do PDF
+            conteudo = []
+
+            # ----------- Capa -----------
+            conteudo.append(Spacer(1, 9 * cm))
+            conteudo.append(Paragraph("Relatório de Glicemia", centered_title))
+            conteudo.append(Spacer(1, 7 * cm))
+            conteudo.append(Paragraph(f"\n \n \n \n \n", centered_title))
+
+            # Rodapé da capa com informações do usuário
+            conteudo.append(Paragraph(f"Nome: {nome}", footer_style))
+            conteudo.append(Paragraph(f"E-mail: {email}", footer_style))
+            conteudo.append(Paragraph(f"Telefone: {telefone}", footer_style))
+            conteudo.append(Paragraph(f"Data de nascimento: {data_nasc}", footer_style))
+            conteudo.append(Paragraph(f"Relatório gerado: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", footer_style))
+
+
+            # Mudar para template de colunas e nova página
+            conteudo.append(NextPageTemplate('paginas_colunas'))
+            conteudo.append(PageBreak())
+
+            # ----------- Histórico em colunas -----------
+
+            # Título do histórico (página 2 em diante)
+            conteudo.append(Paragraph("Histórico de Glicemia:", styles["Heading2"]))
+            conteudo.append(Spacer(1, 6))
+
+            blocos = [b.strip() for b in historico.strip().split("----------") if b.strip()]
+            for bloco in blocos:
+                for linha in bloco.splitlines():
+                    conteudo.append(Paragraph(linha, normal))
+                conteudo.append(Spacer(1, 10))
+
+            # Gerar PDF
+            pdf.build(conteudo)
 
             # Upload para Gofile
             with open(caminho_pdf, "rb") as f:
@@ -93,7 +135,30 @@ def relatorio(page):
 
         page.update()
 
-    
+    def carregar_relatorio():
+        with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
+                    nome_fill = file.read()
+        with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
+                    tel_fill = file.read()
+        with open(os.path.join(pasta_global, "email.txt"), "r") as file:
+                    email_fill = file.read()
+        with open(os.path.join(pasta_global, "dia_nascimento.txt"), "r") as file:
+                    dia_fill = file.read()
+        with open(os.path.join(pasta_global, "mes_nascimento.txt"), "r") as file:
+                    mes_fill = file.read()
+        with open(os.path.join(pasta_global, "ano_nascimento.txt"), "r") as file:
+                    ano_fill = file.read()
+                    
+        #confere se o histórico existe e processa a informação
+        if os.path.exists(os.path.join(pasta_global, "historico.txt")):
+            with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
+                        historico = file.read()
+                    
+            relt.value = f'Nome: {nome_fill}\nData de nascimento: {dia_fill}\{mes_fill}\{ano_fill}\nTelefone: {tel_fill}\nE-mail: {email_fill}\n\nHistórico de glicemia:\n{historico}'
+        else:
+            relt.value = 'Histórico não encontrado ou excluído.'
+            page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
+        page.update()
     #submenus
     def send(_):
         ip_code = ft.TextField(label='Código Glicapp',hint_text='000.000.000.000')
