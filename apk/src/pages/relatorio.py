@@ -2,7 +2,6 @@ import flet as ft
 import flet as ft
 import socket
 import os
-from fpdf import FPDF
 import pages.brightness
 import pages.pasta_global
 import pages.home
