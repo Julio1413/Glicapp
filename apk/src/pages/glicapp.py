@@ -254,6 +254,8 @@ def glicapp(page):
             icon=ft.Icons.BUILD_ROUNDED,
             on_click=toggle_sheet,
         ) 
+    page.floating_action_button_location = ft.FloatingActionButtonLocation.MINI_END_DOCKED
+
     page.add(ft.Stack([
         ft.Container(
             expand=True,

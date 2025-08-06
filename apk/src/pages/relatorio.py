@@ -153,7 +153,7 @@ def relatorio(page):
             with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
                         historico = file.read()
                     
-            relt.value = f'Nome: {nome_fill}\nData de nascimento: {dia_fill}\{mes_fill}\{ano_fill}\nTelefone: {tel_fill}\nE-mail: {email_fill}\n\nHistórico de glicemia:\n{historico}'
+            relt.value = f'Nome: {nome_fill}\nData de nascimento: {dia_fill}/{mes_fill}/{ano_fill}\nTelefone: {tel_fill}\nE-mail: {email_fill}\n\nHistórico de glicemia:\n{historico}'
         else:
             relt.value = 'Histórico não encontrado ou excluído.'
             page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
@@ -323,6 +323,7 @@ def relatorio(page):
     page.overlay.append(sheet)
      
     page.floating_action_button = ft.FloatingActionButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
+    page.floating_action_button_location = ft.FloatingActionButtonLocation.MINI_END_DOCKED
     
     #construção da página
     
