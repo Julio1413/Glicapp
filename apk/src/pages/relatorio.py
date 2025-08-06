@@ -322,8 +322,6 @@ def relatorio(page):
 
     page.overlay.append(sheet)
      
-    page.floating_action_button = ft.FloatingActionButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-    page.floating_action_button_location = ft.FloatingActionButtonLocation.MINI_END_DOCKED
     
     #construção da página
     
@@ -344,6 +342,13 @@ def relatorio(page):
     )
 
     # Adicionando o elementos à página
-    page.add(container)
+    page.add(ft.Stack([
+        container,
+        ft.Column(expand=True,alignment=ft.MainAxisAlignment.END,controls=[
+            ft.Row(expand=True,alignment=ft.MainAxisAlignment.END,controls=[
+            ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
+         ])
+        ])
+                       ]))
     carregar_relatorio()
     page.update()
