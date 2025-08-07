@@ -129,31 +129,29 @@ def relatorio(page):
                 qr = segno.make_qr(link)
                 qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
                 page.add(ft.SnackBar(ft.Text("PDF enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
-                page.launch_url(link)
                 def copy_link(e):
                     page.set_clipboard(link)
-                    page.add(ft.SnackBar(ft.Text('Texto copiado para área de transferência!')))
+                    page.add(ft.SnackBar(ft.Text('Texto copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
                     page.update()    
                 #alert dialog
-                def fechar ():
+                def fechar (e):
                     dialog.open = False
                     page.update()
-                dialog = ft.AlertDialog(bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
+                dialog = ft.AlertDialog(scrollable=ft.ScrollMode.ALWAYS,bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
                     content=ft.Container(
                                     blur=(15,15),
                                     bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
                                     margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
                                     border_radius=ft.border_radius.all(20),
-                                    expand=True,
-                                    height=450,
-                                    width=300,
+                                    width = 400,
+                                    height = 500,
                                     padding=ft.padding.all(6),
                                     content=ft.Column(
                                         alignment=ft.MainAxisAlignment.START,
                                         controls=[
                                             ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[
                                                 ft.Icon(name=ft.Icons.QR_CODE_ROUNDED),
-                                                ft.Text("Relatório de Glicemia",size=15,weight=ft.FontWeight.BOLD),
+                                                ft.Text("Relatório de Glicemia",size=12,weight=ft.FontWeight.BOLD),
                                                 ft.IconButton(tooltip='Compartilhe seu histórico de glicemia!',icon=ft.Icons.DESCRIPTION_ROUNDED)
                                             ]),
                                             ft.Divider(height=1),
@@ -163,14 +161,14 @@ def relatorio(page):
                                                 ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
                                             ]),
                                             ft.ElevatedButton(width=300,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
-                                            ft.ElevatedButton(width=300,text='Copiar link',icon=ft.Icons.COPY,on_click= copy_link(e)),
+                                            ft.ElevatedButton(width=300,text='Copiar link',icon=ft.Icons.COPY,on_click=lambda _: copy_link(e)),
                                             
                                             ft.Text('\n',expand=True),
                                             
                                             ft.Divider(height=1),
                                             
                                             ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
-                                                ft.TextButton("Cancelar",on_click=lambda _: fechar()),
+                                                ft.TextButton("Cancelar",on_click=lambda _:fechar(e)),
                                             ])
                                             ])),
                     open=True,
