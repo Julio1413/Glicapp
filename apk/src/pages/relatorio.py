@@ -13,7 +13,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib.enums import TA_CENTER
 import os  
-import qrcode 
+import segno
 pasta_global = pages.pasta_global.pasta_global()
 
 def relatorio(page):
@@ -126,10 +126,14 @@ def relatorio(page):
             if resposta.status_code == 200 and resposta.json()["status"] == "ok":
                 link = resposta.json()["data"]["downloadPage"]
                 #qr code
-                qr = qrcode.make(link)
-                qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"))
+                qr = segno.make_qr(link)
+                qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
                 page.add(ft.SnackBar(ft.Text("PDF enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
                 page.launch_url(link)
+                def copy_link(e):
+                    page.set_clipboard(link)
+                    page.add(ft.SnackBar(ft.Text('Texto copiado para área de transferência!')))
+                    page.update()    
                 #alert dialog
                 def fechar ():
                     dialog.open = False
@@ -159,6 +163,7 @@ def relatorio(page):
                                                 ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
                                             ]),
                                             ft.ElevatedButton(width=300,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
+                                            ft.ElevatedButton(width=300,text='Copiar link',icon=ft.Icons.COPY,on_click= copy_link(e)),
                                             
                                             ft.Text('\n',expand=True),
                                             
