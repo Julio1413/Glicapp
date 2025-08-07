@@ -12,7 +12,8 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib.enums import TA_CENTER
-import os   
+import os  
+import qrcode 
 pasta_global = pages.pasta_global.pasta_global()
 
 def relatorio(page):
@@ -124,8 +125,53 @@ def relatorio(page):
 
             if resposta.status_code == 200 and resposta.json()["status"] == "ok":
                 link = resposta.json()["data"]["downloadPage"]
+                #qr code
+                qr = qrcode.make(link)
+                qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"))
                 page.add(ft.SnackBar(ft.Text("PDF enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
                 page.launch_url(link)
+                #alert dialog
+                def fechar ():
+                    dialog.open = False
+                    page.update()
+                dialog = ft.AlertDialog(bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
+                    content=ft.Container(
+                                    blur=(15,15),
+                                    bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
+                                    margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
+                                    border_radius=ft.border_radius.all(20),
+                                    expand=True,
+                                    height=450,
+                                    width=300,
+                                    padding=ft.padding.all(6),
+                                    content=ft.Column(
+                                        alignment=ft.MainAxisAlignment.START,
+                                        controls=[
+                                            ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[
+                                                ft.Icon(name=ft.Icons.QR_CODE_ROUNDED),
+                                                ft.Text("Relatório de Glicemia",size=15,weight=ft.FontWeight.BOLD),
+                                                ft.IconButton(tooltip='Compartilhe seu histórico de glicemia!',icon=ft.Icons.DESCRIPTION_ROUNDED)
+                                            ]),
+                                            ft.Divider(height=1),
+                                            ft.Text('\n',size=3),
+                                            
+                                            ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
+                                                ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
+                                            ]),
+                                            ft.ElevatedButton(width=300,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
+                                            
+                                            ft.Text('\n',expand=True),
+                                            
+                                            ft.Divider(height=1),
+                                            
+                                            ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
+                                                ft.TextButton("Cancelar",on_click=lambda _: fechar()),
+                                            ])
+                                            ])),
+                    open=True,
+                )
+                page.overlay.append(dialog)
+                page.update()
             else:
                 erro_api = resposta.json().get("status", "Erro desconhecido")
                 page.add(ft.SnackBar(ft.Text(f"Erro no upload: {erro_api}"), bgcolor=ft.Colors.RED, open=True))
@@ -250,7 +296,7 @@ def relatorio(page):
 
     
     header = ft.Container(
-        margin=ft.margin.only(top=30),
+        margin=ft.margin.only(top=30,right=10,left=10),
         content=ft.Container(
             padding=0,
             border_radius=ft.border_radius.all(20),
@@ -270,7 +316,7 @@ def relatorio(page):
                     ),
                     ft.Icon(name=ft.Icons.DESCRIPTION_ROUNDED, color=ft.Colors.WHITE),
                 ],
-                alignment=ft.MainAxisAlignment.SPACE_AROUND,
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
             height=50,
             alignment=ft.alignment.center,

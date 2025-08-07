@@ -109,16 +109,22 @@ def inicial (page):
                 )
             ]))
         ]),
-        ft.Container(height=100, 
-        content=ft.Container(blur=(10,10),alignment=ft.alignment.bottom_center,
-            padding=ft.padding.only(left=-10, right=-10, bottom=10),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
-                controls=[
-                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: pages.configs.configs(page)),
-                    ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
-                    ft.Icon(name=ft.Icons.HOME_ROUNDED,color=ft.Colors.WHITE,size=30)],
+        ft.Container(
+            margin=ft.margin.only(top=30,right=10,left=10),
+            content=ft.Container(
+                padding=0,
+                border_radius=ft.border_radius.all(20),
+                content=ft.Row(
+                    controls=[
+                        ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: pages.configs.configs(page)),
+                        ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
+                        ft.Icon(name=ft.Icons.HOME_ROUNDED,color=ft.Colors.WHITE,size=30)
+                    ],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                ),
+                height=50,
+                alignment=ft.alignment.center,
             ),
-        ),
-    ),
+        )
     ], expand=True))
 
