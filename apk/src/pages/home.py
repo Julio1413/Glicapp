@@ -94,7 +94,21 @@ def inicial (page):
         ])
     )
     
-    menu = [glicapp_page,hipoe1_page,graficos_page,relatorios_page]
+    info_nutri = ft.ElevatedButton(
+        on_click=lambda _: pages.info_nutri.info_nutri(page),
+        width=250, height=250,
+        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
+        content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
+            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
+                ft.Icon(name=ft.Icons.FASTFOOD_ROUNDED, size=100, color=icon_color),
+                ]),
+            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
+                ft.Text(f"Buscar alimentos", size=12, text_align=ft.TextAlign.CENTER)
+                ]),
+        ])
+    )
+    
+    menu = [glicapp_page,hipoe1_page,graficos_page,relatorios_page,info_nutri]
     page.add(ft.Stack([
         ft.Column(scroll=ft.ScrollMode.HIDDEN, alignment=ft.MainAxisAlignment.START, width=page.width, controls=[
             ft.Container(expand=True, margin=15, content=ft.Column(controls=[

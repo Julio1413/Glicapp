@@ -382,7 +382,7 @@ def relatorio(page):
         border_radius=ft.border_radius.only(top_left=35, top_right=35),
         bgcolor=container_color,
         alignment=ft.alignment.center,
-        content=ft.Column(
+        content=ft.Column(scroll=ft.ScrollMode.AUTO, expand=True,
             alignment=ft.MainAxisAlignment.CENTER,
             controls=[
                 relt,
