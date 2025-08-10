@@ -7,6 +7,7 @@ from pages.graficos import*
 from pages.relatorio import* 
 from pages.glicapp import* 
 from pages.pasta_global import* 
+from pages.info_nutri import *
 
 pasta_global = pages.pasta_global.pasta_global()
 
