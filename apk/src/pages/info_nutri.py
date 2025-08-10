@@ -66,6 +66,8 @@ def info_nutri(page):
             resultados.controls.append(
                 ft.Text("Por favor, insira o nome do alimento.", color=ft.Colors.RED)
             )
+            progress_bar.visible= False
+            input_alimento.value=''
             page.update()
             return
 
@@ -85,7 +87,9 @@ def info_nutri(page):
             resultados.controls.append(
                 ft.Text(f"Erro ao consultar a API: {err}", color=ft.Colors.RED)
             )
-            
+            progress_bar.visible= False
+            input_alimento.value=''
+            page.update()
             return
 
         produtos = data.get("products", [])

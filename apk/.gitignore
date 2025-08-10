@@ -11,7 +11,9 @@ __pycache__/
 develop-eggs/
 downloads/
 eggs/
-build/
+.hash/
+flutter/
+site-packages/
 .eggs/
 lib/
 lib64/
