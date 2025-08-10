@@ -16,22 +16,15 @@ def glicapp(page):
     
     #container da ui superior
     page.add(ft.Container(
-        margin=ft.margin.only(top=30,right=10,left=10),
-        content=ft.Container(
-            padding=0,
-            border_radius=ft.border_radius.all(20),
-            content=ft.Row(
-                controls=[
+        margin=ft.margin.only(top=30), 
+        content=ft.Container(padding=0,border_radius=ft.border_radius.all(10),alignment=ft.alignment.center,
+            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,controls=[
                     ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:pages.home.inicial(page),icon_color=ft.Colors.WHITE),
                     ft.Text(value="Controle do diabetes",size=20, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
                     ft.Icon(name=ft.Icons.BLOODTYPE_ROUNDED,color=ft.Colors.WHITE,size=30),
-                ],
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            ),
-            height=50,
-            alignment=ft.alignment.center,
-        ),
-    ))
+                    ],
+            ),expand=True,
+            height=50)))
     
     # Caminho do arquivo de histórico
     arquivo_historico = os.path.join(pasta_global, "historico.txt")
@@ -207,7 +200,17 @@ def glicapp(page):
                 ft.Column(controls=[carb, ric, result]), 
     ])
 
-    #canivete suiço
+
+    # Botões de cálculo e salvar valores
+    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo)
+    uibutton1 = ft.Row(spacing=15, controls=[calcular])
+
+    #action sheet
+        
+    
+    
+    
+    
     def toggle_sheet(e):
         sheet.open = not sheet.open
         page.update()
@@ -243,21 +246,14 @@ def glicapp(page):
     )
 
     page.overlay.append(sheet)
-    # Botões de cálculo e salvar valores
-    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo)
-    ferramentas = ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-    uibutton1 = ft.Row(spacing=15, controls=[
-        calcular,
-        ft.Row(spacing=15,alignment=ft.MainAxisAlignment.END, controls=[ferramentas],expand=True),
-        ])
-
-    #action sheet
-        
-    
     
     
     # Definir cor do container com base no brilho do sistema
     container_color = pages.brightness.brightness(page)
+    page.floating_action_button = ft.FloatingActionButton(
+            icon=ft.Icons.BUILD_ROUNDED,
+            on_click=toggle_sheet,
+        ) 
     page.add(ft.Stack([
         ft.Container(
             expand=True,

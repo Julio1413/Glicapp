@@ -126,8 +126,8 @@ def relatorio(page):
             if resposta.status_code == 200 and resposta.json()["status"] == "ok":
                 link = resposta.json()["data"]["downloadPage"]
                 #qr code
-                qr = segno.make_qr(link)
-                qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
+                #qr = segno.make_qr(link)
+                #qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
                 page.add(ft.SnackBar(ft.Text("PDF enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
                 def copy_link(e):
                     page.set_clipboard(link)

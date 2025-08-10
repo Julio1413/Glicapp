@@ -84,10 +84,10 @@ def hipoe(page):
             hipoe_texto.value = " "
 
     header = ft.Container(
-        margin=ft.margin.only(top=30,right=10,left=10),
+        margin=ft.margin.only(top=30),
         content=ft.Container(
             padding=0,border_radius=ft.border_radius.all(20),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
                 controls=[
                     ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: pages.home.inicial(page)),
                     ft.Text(value="Extremos de glicemia",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),

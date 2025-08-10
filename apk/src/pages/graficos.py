@@ -7,7 +7,7 @@ pasta_global = pages.pasta_global.pasta_global()
 def graficos(page):
     page.clean()
     header = ft.Container(
-        margin=ft.margin.only(top=30,right=10,left=10),
+        margin=ft.margin.only(top=30),
         content=ft.Container(
             padding=0,
             border_radius=ft.border_radius.all(20),
@@ -27,7 +27,7 @@ def graficos(page):
                     ),
                     ft.Icon(name=ft.Icons.INSIGHTS, color=ft.Colors.WHITE),
                 ],
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                alignment=ft.MainAxisAlignment.SPACE_AROUND,
             ),
             height=50,
             alignment=ft.alignment.center,

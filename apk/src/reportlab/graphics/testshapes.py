@@ -1,4 +1,4 @@
-#!/bin/env python
+#! /usr/bin/python3
 #Copyright ReportLab Europe Ltd. 2000-2017
 #see license.txt for license details
 #history https://hg.reportlab.com/hg-public/reportlab/log/tip/src/reportlab/graphics/testshapes.py
@@ -415,8 +415,8 @@ def getDrawing11():
 def getDrawing12():
     """Text strings in a non-standard font.
     All that is required is to place the .afm and .pfb files
-    on the font path given in rl_config.py,
-    for example in reportlab/fonts/.
+    on the font patch given in rl_config.py,
+    for example in reportlab/lib/fonts/.
     """
     faceName = "DarkGardenMK"
     D = Drawing(400, 200)
