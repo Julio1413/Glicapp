@@ -19,8 +19,15 @@ pasta_global = pages.pasta_global.pasta_global()
 def relatorio(page):
     page.clean()
 
+    fonte_texto = 11
+    fonte_titulo = 13
+    fonte_titulo_capa = 24
+    numero_colunas = 3
+    espaco_entre_colunas = 0.6 * cm
+
     def salvar_pdf(e):
         try:
+            # Leitura de dados
             with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
                 nome = file.read().strip()
             with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
@@ -35,29 +42,48 @@ def relatorio(page):
                 ano = file.read().strip()
             with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
                 historico = file.read().strip()
+            with open(os.path.join(pasta_global, "historico_hipoe.txt"), "r") as file:
+                historico_hipoe = file.read().strip()
 
             data_nasc = f"{dia}/{mes}/{ano}"
-
             caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
 
+            # =======================
             # Estilos
+            # =======================
             styles = getSampleStyleSheet()
-            normal = styles["Normal"]
-            centered_title = ParagraphStyle(
-                name="CenteredTitle",
+
+            normal = ParagraphStyle(
+                name="NormalCustom",
+                parent=styles["Normal"],
+                fontSize=fonte_texto
+            )
+
+            titulo_capa_style = ParagraphStyle(
+                name="TituloCapa",
                 parent=styles["Title"],
                 alignment=TA_CENTER,
+                fontSize=fonte_titulo_capa,
                 spaceAfter=20
+            )
+
+            titulo_secao_style = ParagraphStyle(
+                name="TituloSecao",
+                parent=styles["Heading2"],
+                fontSize=fonte_titulo,
+                spaceAfter=12
             )
 
             footer_style = ParagraphStyle(
                 name="Footer",
                 parent=styles["Normal"],
-                fontSize=10,
+                fontSize=fonte_texto,
                 spaceBefore=2
             )
 
+            # =======================
             # Documento
+            # =======================
             pdf = BaseDocTemplate(
                 caminho_pdf,
                 pagesize=A4,
@@ -67,46 +93,51 @@ def relatorio(page):
                 bottomMargin=2 * cm
             )
 
-            # Frames
+            # Frame de página cheia (capa)
             frame_full = Frame(pdf.leftMargin, pdf.bottomMargin, pdf.width, pdf.height, id='frame_full')
 
-            # Duas colunas para páginas internas
-            col_spacing = 1 * cm
-            col_width = (pdf.width - col_spacing) / 2
-            frame1 = Frame(pdf.leftMargin, pdf.bottomMargin, col_width, pdf.height, id='col1')
-            frame2 = Frame(pdf.leftMargin + col_width + col_spacing, pdf.bottomMargin, col_width, pdf.height, id='col2')
+            # Colunas dinâmicas
+            col_width = (pdf.width - (espaco_entre_colunas * (numero_colunas - 1))) / numero_colunas
+            col_frames = [
+                Frame(
+                    pdf.leftMargin + (col_width + espaco_entre_colunas) * i,
+                    pdf.bottomMargin,
+                    col_width,
+                    pdf.height,
+                    id=f'col{i+1}'
+                )
+                for i in range(numero_colunas)
+            ]
 
             # Templates
             template_capa = PageTemplate(id='pagina_capa', frames=[frame_full])
-            template_colunas = PageTemplate(id='paginas_colunas', frames=[frame1, frame2])
+            template_colunas = PageTemplate(id='paginas_colunas', frames=col_frames)
 
             pdf.addPageTemplates([template_capa, template_colunas])
 
-            # Conteúdo do PDF
+            # =======================
+            # Conteúdo
+            # =======================
             conteudo = []
 
             # ----------- Capa -----------
             conteudo.append(Spacer(1, 9 * cm))
-            conteudo.append(Paragraph("Relatório de Glicemia", centered_title))
+            conteudo.append(Paragraph("Relatório de Glicemia", titulo_capa_style))
             conteudo.append(Spacer(1, 7 * cm))
-            conteudo.append(Paragraph(f"\n \n \n \n \n", centered_title))
+            conteudo.append(Paragraph(f"\n \n \n \n \n", titulo_capa_style))
 
-            # Rodapé da capa com informações do usuário
+            # Rodapé da capa
             conteudo.append(Paragraph(f"Nome: {nome}", footer_style))
             conteudo.append(Paragraph(f"E-mail: {email}", footer_style))
             conteudo.append(Paragraph(f"Telefone: {telefone}", footer_style))
             conteudo.append(Paragraph(f"Data de nascimento: {data_nasc}", footer_style))
             conteudo.append(Paragraph(f"Relatório gerado: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", footer_style))
 
-
-            # Mudar para template de colunas e nova página
+            # ----------- Histórico em colunas -----------
             conteudo.append(NextPageTemplate('paginas_colunas'))
             conteudo.append(PageBreak())
 
-            # ----------- Histórico em colunas -----------
-
-            # Título do histórico (página 2 em diante)
-            conteudo.append(Paragraph("Histórico de Glicemia:", styles["Heading2"]))
+            conteudo.append(Paragraph("Histórico de Glicemia:", titulo_secao_style))
             conteudo.append(Spacer(1, 6))
 
             blocos = [b.strip() for b in historico.strip().split("----------") if b.strip()]
@@ -115,7 +146,20 @@ def relatorio(page):
                     conteudo.append(Paragraph(linha, normal))
                 conteudo.append(Spacer(1, 10))
 
-            # Gerar PDF
+            # ----------- Nova página para Hipoglicemias -----------
+            if os.path.exists(os.path.join(pasta_global, "historico_hipoe.txt")):
+                conteudo.append(NextPageTemplate('paginas_colunas'))
+                conteudo.append(PageBreak())
+                conteudo.append(Paragraph("Histórico de Hipoglicemias:", titulo_secao_style))
+                conteudo.append(Spacer(1, 6))
+
+                blocos_hipoe = [b.strip() for b in historico_hipoe.strip().split("----------") if b.strip()]
+                for bloco in blocos_hipoe:
+                    for linha in bloco.splitlines():
+                        conteudo.append(Paragraph(linha, normal))
+                    conteudo.append(Spacer(1, 10))
+
+            
             pdf.build(conteudo)
 
             # Upload para Gofile
@@ -128,7 +172,7 @@ def relatorio(page):
                 #qr code
                 qr = segno.make_qr(link)
                 qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
-                page.add(ft.SnackBar(ft.Text("PDF enviado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
+                page.add(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
                 def copy_link(e):
                     page.set_clipboard(link)
                     page.add(ft.SnackBar(ft.Text('Texto copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
@@ -137,21 +181,21 @@ def relatorio(page):
                 def fechar (e):
                     dialog.open = False
                     page.update()
-                dialog = ft.AlertDialog(scrollable=ft.ScrollMode.ALWAYS,bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
+                dialog = ft.AlertDialog(scrollable=ft.ScrollMode.ADAPTIVE,bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
                     content=ft.Container(
                                     blur=(15,15),
                                     bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
                                     margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
                                     border_radius=ft.border_radius.all(20),
                                     width = 400,
-                                    height = 500,
+                                    height = 460,
                                     padding=ft.padding.all(6),
-                                    content=ft.Column(
+                                    content=ft.Column(scroll=ft.ScrollMode.AUTO,
                                         alignment=ft.MainAxisAlignment.START,
                                         controls=[
                                             ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[
                                                 ft.Icon(name=ft.Icons.QR_CODE_ROUNDED),
-                                                ft.Text("Relatório de Glicemia",size=12,weight=ft.FontWeight.BOLD),
+                                                ft.Text("Relatório de Glicemia",size=15,weight=ft.FontWeight.BOLD),
                                                 ft.IconButton(tooltip='Compartilhe seu histórico de glicemia!',icon=ft.Icons.DESCRIPTION_ROUNDED)
                                             ]),
                                             ft.Divider(height=1),
@@ -160,10 +204,11 @@ def relatorio(page):
                                             ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
                                                 ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
                                             ]),
-                                            ft.ElevatedButton(width=300,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
-                                            ft.ElevatedButton(width=300,text='Copiar link',icon=ft.Icons.COPY,on_click=lambda _: copy_link(e)),
+                                            ft.Divider(height=1),
+                                            ft.ElevatedButton(width=400,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
+                                            ft.ElevatedButton(width=400,text='Copiar link',icon=ft.Icons.COPY,on_click=lambda _: copy_link(e)),
                                             
-                                            ft.Text('\n',expand=True),
+                                            ft.Text('\n',size=1,expand=True),
                                             
                                             ft.Divider(height=1),
                                             
@@ -329,7 +374,7 @@ def relatorio(page):
     
     #elementos da página
     
-    relt = ft.TextField(label="Relatório de glicemia:",multiline=True,read_only=True,expand=True,border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK))
+    relt = ft.TextField(label="Relatório de glicemia:",multiline=True,read_only=True,border_color=ft.Colors.TRANSPARENT)
     
     #elementos adicionais
     def toggle_sheet(e):
@@ -383,7 +428,6 @@ def relatorio(page):
         bgcolor=container_color,
         alignment=ft.alignment.center,
         content=ft.Column(scroll=ft.ScrollMode.AUTO, expand=True,
-            alignment=ft.MainAxisAlignment.CENTER,
             controls=[
                 relt,
             ]

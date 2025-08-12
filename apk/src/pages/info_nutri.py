@@ -30,7 +30,7 @@ def info_nutri(page):
              )
     
      # Inputs
-    input_alimento = ft.TextField(label="Nome do alimento", autofocus=True,keyboard_type=ft.KeyboardType.TEXT)
+    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT)
     input_quantidade = ft.TextField(label="Quantidade (g)", value="100", keyboard_type=ft.KeyboardType.NUMBER)
 
     btn_pesquisar = ft.ElevatedButton(text="Pesquisar",icon=ft.Icons.SEARCH_ROUNDED)
