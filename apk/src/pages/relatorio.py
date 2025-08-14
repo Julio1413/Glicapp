@@ -7,11 +7,12 @@ import pages.pasta_global
 import pages.home
 import datetime as dt
 import requests 
-from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, NextPageTemplate, PageBreak
+from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, NextPageTemplate, PageBreak,Image
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib.enums import TA_CENTER
+import matplotlib.pyplot as plt
 import os  
 import segno
 pasta_global = pages.pasta_global.pasta_global()
@@ -19,14 +20,15 @@ pasta_global = pages.pasta_global.pasta_global()
 def relatorio(page):
     page.clean()
 
-    fonte_texto = 11
+    fonte_texto = 10
     fonte_titulo = 13
-    fonte_titulo_capa = 24
+    fonte_titulo_capa = 30
     numero_colunas = 3
     espaco_entre_colunas = 0.6 * cm
 
     def salvar_pdf(e):
         try:
+            rates = []
             # Leitura de dados
             with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
                 nome = file.read().strip()
@@ -44,7 +46,35 @@ def relatorio(page):
                 historico = file.read().strip()
             with open(os.path.join(pasta_global, "historico_hipoe.txt"), "r") as file:
                 historico_hipoe = file.read().strip()
+            with open(os.path.join(pasta_global, "base_historico.txt"), "r") as file:
+                for line in file:
+                    rates.append(int(line.strip()))
+            
+            #gerar gráfico
+            
+            x = list(range(1, len(rates) + 1))
 
+            # Criar figura
+            plt.figure(figsize=(6, 4))
+
+            # Plotar linha azul claro
+            plt.plot(x, rates, color='skyblue', linewidth=2)
+
+            # Título
+            plt.title("Variação Glicêmica", fontsize=16)
+
+            # Grade
+            plt.grid(True, linestyle='--', alpha=0.6)
+
+
+            # Rótulo do eixo Y
+            plt.ylabel("Glicemia (mg/dL) -->")
+            plt.xlabel("Taxas registradas -->")
+
+            # Salvar em PNG
+            plt.savefig(os.path.join(pasta_global,'grafico_glicemia.png'), dpi=300)
+
+            #gerar pdf
             data_nasc = f"{dia}/{mes}/{ano}"
             caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
 
@@ -131,12 +161,18 @@ def relatorio(page):
             conteudo.append(Paragraph(f"E-mail: {email}", footer_style))
             conteudo.append(Paragraph(f"Telefone: {telefone}", footer_style))
             conteudo.append(Paragraph(f"Data de nascimento: {data_nasc}", footer_style))
-            conteudo.append(Paragraph(f"Relatório gerado: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", footer_style))
+            conteudo.append(Paragraph(f"Relatório gerado por Glicapp em: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", footer_style))
 
+            #adicionar gráfico
+            
+            conteudo.append(PageBreak())
+            conteudo.append(Image(os.path.join(pasta_global,'grafico_glicemia.png'),width=16*cm,height=10*cm))
+            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates)}", footer_style))
+            conteudo.append(Paragraph(f"Taxas registradas: {len(rates)}", footer_style))
             # ----------- Histórico em colunas -----------
+            
             conteudo.append(NextPageTemplate('paginas_colunas'))
             conteudo.append(PageBreak())
-
             conteudo.append(Paragraph("Histórico de Glicemia:", titulo_secao_style))
             conteudo.append(Spacer(1, 6))
 
@@ -150,7 +186,7 @@ def relatorio(page):
             if os.path.exists(os.path.join(pasta_global, "historico_hipoe.txt")):
                 conteudo.append(NextPageTemplate('paginas_colunas'))
                 conteudo.append(PageBreak())
-                conteudo.append(Paragraph("Histórico de Hipoglicemias:", titulo_secao_style))
+                conteudo.append(Paragraph("Histórico de Hipoglicemias e Hiperglicemias:", titulo_secao_style))
                 conteudo.append(Spacer(1, 6))
 
                 blocos_hipoe = [b.strip() for b in historico_hipoe.strip().split("----------") if b.strip()]

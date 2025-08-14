@@ -42,10 +42,9 @@ def graficos(page):
             with open(file_path, 'r') as file:
                 for line in file:
                     try:
-                        rates.append(float(line.strip()))
+                        rates.append(int(line.strip()))
                     except ValueError:
                         pass
-        
         return rates
 
     def load_chart(e):
