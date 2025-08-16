@@ -12,7 +12,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib.enums import TA_CENTER
-import matplotlib.pyplot as plt
+import tkinter as tk
 import os  
 import segno
 pasta_global = pages.pasta_global.pasta_global()
@@ -49,30 +49,54 @@ def relatorio(page):
             with open(os.path.join(pasta_global, "base_historico.txt"), "r") as file:
                 for line in file:
                     rates.append(int(line.strip()))
-            
-            #gerar gráfico
-            
-            x = list(range(1, len(rates) + 1))
+                    
+            # Dimensões do gráfico
+            width, height = 800, 400
+            margin = 50
 
-            # Criar figura
-            plt.figure(figsize=(6, 4))
+            # Criar janela oculta (não abre na tela)
+            root = tk.Tk()
+            root.withdraw()
 
-            # Plotar linha azul claro
-            plt.plot(x, rates, color='skyblue', linewidth=2)
+            # Criar canvas
+            canvas = tk.Canvas(root, width=width, height=height, bg="white")
+            canvas.pack()
+
+            # Eixo X
+            n = len(rates)
+            x_coords = [margin + i * (width - 2*margin) / (n - 1) for i in range(n)]
+
+            # Eixo Y
+            max_rate = max(rates) + 10
+            min_rate = min(rates) - 10
+            y_coords = [
+                height - margin - (r - min_rate) * (height - 2*margin) / (max_rate - min_rate)
+                for r in rates
+            ]
+
+            # Desenhar grade simples
+            for i in range(6):
+                y = margin + i * (height - 2*margin) / 5
+                canvas.create_line(margin, y, width - margin, y, fill="lightgrey")
+
+            # Desenhar linha
+            for i in range(n - 1):
+                canvas.create_line(x_coords[i], y_coords[i], x_coords[i+1], y_coords[i+1],
+                                fill="skyblue", width=2)
 
             # Título
-            plt.title("Variação Glicêmica", fontsize=16)
+            canvas.create_text(width//2, 20, text="Variação Glicêmica", font=("Arial", 16))
 
-            # Grade
-            plt.grid(True, linestyle='--', alpha=0.6)
+            # Eixos
+            canvas.create_text(width//2, height - 20, text="Taxas registradas -->", font=("Arial", 12))
+            canvas.create_text(100, height//2, text="Glicemia (mg/dL) -->", font=("Arial", 12), angle=90)
 
+            # Salvar em PostScript
+            saida_eps = os.path.join(pasta_global, "grafico_glicemia.eps")
+            canvas.postscript(file=saida_eps, colormode="color")
 
-            # Rótulo do eixo Y
-            plt.ylabel("Glicemia (mg/dL) -->")
-            plt.xlabel("Taxas registradas -->")
+            root.destroy()
 
-            # Salvar em PNG
-            plt.savefig(os.path.join(pasta_global,'grafico_glicemia.png'), dpi=300)
 
             #gerar pdf
             data_nasc = f"{dia}/{mes}/{ano}"
@@ -165,15 +189,14 @@ def relatorio(page):
 
             #adicionar gráfico
             
-            conteudo.append(PageBreak())
-            conteudo.append(Image(os.path.join(pasta_global,'grafico_glicemia.png'),width=16*cm,height=10*cm))
-            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates)}", footer_style))
-            conteudo.append(Paragraph(f"Taxas registradas: {len(rates)}", footer_style))
+
             # ----------- Histórico em colunas -----------
             
             conteudo.append(NextPageTemplate('paginas_colunas'))
             conteudo.append(PageBreak())
             conteudo.append(Paragraph("Histórico de Glicemia:", titulo_secao_style))
+            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates)}", footer_style))
+            conteudo.append(Paragraph(f"Taxas registradas: {len(rates)}", footer_style))
             conteudo.append(Spacer(1, 6))
 
             blocos = [b.strip() for b in historico.strip().split("----------") if b.strip()]
@@ -261,6 +284,7 @@ def relatorio(page):
                 page.add(ft.SnackBar(ft.Text(f"Erro no upload: {erro_api}"), bgcolor=ft.Colors.RED, open=True))
         except Exception as erro:
             page.add(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED, open=True))
+            print(erro)
 
         page.update()
 
