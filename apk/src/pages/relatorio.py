@@ -231,10 +231,10 @@ def relatorio(page):
                 #qr code
                 qr = segno.make_qr(link)
                 qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
-                page.add(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
+                page.open(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
                 def copy_link(e):
                     page.set_clipboard(link)
-                    page.add(ft.SnackBar(ft.Text('Texto copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
+                    page.open(ft.SnackBar(ft.Text('Texto copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
                     page.update()    
                 #alert dialog
                 def fechar (e):
@@ -281,9 +281,9 @@ def relatorio(page):
                 page.update()
             else:
                 erro_api = resposta.json().get("status", "Erro desconhecido")
-                page.add(ft.SnackBar(ft.Text(f"Erro no upload: {erro_api}"), bgcolor=ft.Colors.RED, open=True))
+                page.open(ft.SnackBar(ft.Text(f"Erro no upload: {erro_api}"), bgcolor=ft.Colors.RED, open=True))
         except Exception as erro:
-            page.add(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED, open=True))
+            page.open(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED, open=True))
             print(erro)
 
         page.update()
@@ -313,87 +313,6 @@ def relatorio(page):
             page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
         page.update()
     #submenus
-    def send(_):
-        ip_code = ft.TextField(label='Código Glicapp',hint_text='000.000.000.000')
-        
-        def send_cancel(_):
-            popup_send.open = False
-            page.update()
-            
-        def enviar (e):
-            host = ip_code.value
-            porta = 12345
-
-            try:
-                # Criando o socket e conectando ao servidor
-                s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-                s.connect((host, porta))
-                print(f"Conectado ao servidor {host}:{porta}")
-                snack = ft.SnackBar(ft.Text(f"Conectado ao servidor {host}:{porta}"), open=True,bgcolor=ft.Colors.GREEN)
-                page.open(snack)
-                page.update()
-
-                # Solicita a mensagem ao usuário
-                mensagem = str(relt.value)
-                with open(os.path.join(pasta_global,'base_historico.txt'),'r') as file:
-                    historico_db = str  (file.read())
-                # Envia a mensagem ao servidor
-                s.sendall(mensagem.encode())
-                s.sendall(b'')
-                s.sendall(historico_db.encode())
-
-                # Aguarda resposta do servidor
-                resposta = s.recv(1024).decode()
-                print("\033[32mResposta do servidor:\033[0m", resposta)
-                
-
-                s.close()
-            except Exception as e:
-                print(f"Erro ao conectar: {e}")
-                snack = ft.SnackBar(ft.Text(f"Erro ao conectar: {e}"), open=True,bgcolor=ft.Colors.GREEN)
-                page.open(snack)
-                page.update()
-                s.close()
-            send_cancel(_)
-                
-        
-        popup_send = ft.AlertDialog(bgcolor=ft.Colors.TRANSPARENT,barrier_color=ft.Colors.TRANSPARENT,
-            content=
-                ft.Container(
-                        blur=(15,15),
-                        bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                        margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                        border_radius=ft.border_radius.all(20),
-                        expand=True,
-                        height=250,
-                        width=400,
-                        padding=ft.padding.all(6),
-                        content=ft.Column(
-                            alignment=ft.MainAxisAlignment.START,
-                            controls=[
-                                ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[
-                                    ft.Icon(name=ft.Icons.DESCRIPTION_ROUNDED),
-                                    ft.Text("Enviar relatório",size=20,weight=ft.FontWeight.BOLD),
-                                    ft.IconButton(tooltip='certifique-se de que seu médico utililiza o "Glicapp para médicos"',icon=ft.Icons.INFO),
-                                ]),
-                                ft.Divider(height=1),
-                                ft.Text('\n',size=5),
-                                
-                                ip_code,
-                                
-                                ft.Text('\n',expand=True),
-                                
-                                ft.Divider(height=1),
-                                
-                                ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
-                                    ft.TextButton("Enviar",on_click=enviar),
-                                    ft.TextButton("Cancelar",on_click=send_cancel),
-                                ])
-                                ])))
-
-        page.overlay.append(popup_send)
-        popup_send.open = True
-        page.update()
         
     def copiar_texto(e):
         page.set_clipboard(relt.value)  # Copia o texto para a área de transferência
@@ -434,7 +353,7 @@ def relatorio(page):
     
     #elementos da página
     
-    relt = ft.TextField(label="Relatório de glicemia:",multiline=True,read_only=True,border_color=ft.Colors.TRANSPARENT)
+    relt = ft.TextField(multiline=True,read_only=True,border_color=ft.Colors.TRANSPARENT,expand=True)
     
     #elementos adicionais
     def toggle_sheet(e):
@@ -459,12 +378,6 @@ def relatorio(page):
                 ),
                 ft.CupertinoActionSheetAction(
                     content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
-                                   [ft.Icon(name=ft.Icons.MONITOR_HEART_ROUNDED),
-                                    ft.Text("Enviar para o(a) Médico(a)", text_align=ft.TextAlign.CENTER, expand=True)]),
-                    on_click=lambda e: send(e),
-                ),
-                ft.CupertinoActionSheetAction(
-                    content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
                                    [ft.Icon(name=ft.Icons.PICTURE_AS_PDF_ROUNDED),
                                     ft.Text("Gerar PDF com relatório", text_align=ft.TextAlign.CENTER, expand=True)]),
                     on_click=salvar_pdf,
@@ -480,28 +393,22 @@ def relatorio(page):
     #construção da página
     
     container_color = pages.brightness.brightness(page)
-    container = ft.Container(
+    page.add(ft.Container(
         expand=True,
         margin=ft.margin.all(-10),
         padding=ft.padding.all(17),
         border_radius=ft.border_radius.only(top_left=35, top_right=35),
         bgcolor=container_color,
         alignment=ft.alignment.center,
-        content=ft.Column(scroll=ft.ScrollMode.AUTO, expand=True,
-            controls=[
-                relt,
-            ]
-        )
-    )
+        content=ft.Stack([relt,
+                          ft.Column(controls=[
+                              ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
+                                ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
+                    ])],alignment=ft.MainAxisAlignment.END
+                                    )])))
+    
 
     # Adicionando o elementos à página
-    page.add(ft.Stack([
-        container,
-        ft.Column(expand=True,alignment=ft.MainAxisAlignment.END,controls=[
-            ft.Row(expand=True,alignment=ft.MainAxisAlignment.END,controls=[
-            ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-         ])
-        ])
-                       ]))
+
     carregar_relatorio()
     page.update()
