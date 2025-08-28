@@ -1,21 +1,13 @@
 import flet as ft
-import flet as ft
-import socket
-import os
-import pages.brightness
-import pages.pasta_global
-import pages.home
 import datetime as dt
-import requests 
+import os, segno,requests
+from pages import brightness, pasta_global, home, ferramentas
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, NextPageTemplate, PageBreak,Image
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib.enums import TA_CENTER
-import tkinter as tk
-import os  
-import segno
-pasta_global = pages.pasta_global.pasta_global()
+pasta_global = pasta_global.pasta_global()
 
 def relatorio(page):
     page.clean()
@@ -44,60 +36,10 @@ def relatorio(page):
                 ano = file.read().strip()
             with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
                 historico = file.read().strip()
-            with open(os.path.join(pasta_global, "historico_hipoe.txt"), "r") as file:
-                historico_hipoe = file.read().strip()
             with open(os.path.join(pasta_global, "base_historico.txt"), "r") as file:
                 for line in file:
                     rates.append(int(line.strip()))
                     
-            # Dimensões do gráfico
-            width, height = 800, 400
-            margin = 50
-
-            # Criar janela oculta (não abre na tela)
-            root = tk.Tk()
-            root.withdraw()
-
-            # Criar canvas
-            canvas = tk.Canvas(root, width=width, height=height, bg="white")
-            canvas.pack()
-
-            # Eixo X
-            n = len(rates)
-            x_coords = [margin + i * (width - 2*margin) / (n - 1) for i in range(n)]
-
-            # Eixo Y
-            max_rate = max(rates) + 10
-            min_rate = min(rates) - 10
-            y_coords = [
-                height - margin - (r - min_rate) * (height - 2*margin) / (max_rate - min_rate)
-                for r in rates
-            ]
-
-            # Desenhar grade simples
-            for i in range(6):
-                y = margin + i * (height - 2*margin) / 5
-                canvas.create_line(margin, y, width - margin, y, fill="lightgrey")
-
-            # Desenhar linha
-            for i in range(n - 1):
-                canvas.create_line(x_coords[i], y_coords[i], x_coords[i+1], y_coords[i+1],
-                                fill="skyblue", width=2)
-
-            # Título
-            canvas.create_text(width//2, 20, text="Variação Glicêmica", font=("Arial", 16))
-
-            # Eixos
-            canvas.create_text(width//2, height - 20, text="Taxas registradas -->", font=("Arial", 12))
-            canvas.create_text(100, height//2, text="Glicemia (mg/dL) -->", font=("Arial", 12), angle=90)
-
-            # Salvar em PostScript
-            saida_eps = os.path.join(pasta_global, "grafico_glicemia.eps")
-            canvas.postscript(file=saida_eps, colormode="color")
-
-            root.destroy()
-
-
             #gerar pdf
             data_nasc = f"{dia}/{mes}/{ano}"
             caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
@@ -195,8 +137,8 @@ def relatorio(page):
             conteudo.append(NextPageTemplate('paginas_colunas'))
             conteudo.append(PageBreak())
             conteudo.append(Paragraph("Histórico de Glicemia:", titulo_secao_style))
-            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates)}", footer_style))
-            conteudo.append(Paragraph(f"Taxas registradas: {len(rates)}", footer_style))
+            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates+1)}", footer_style))
+            conteudo.append(Paragraph(f"Taxas registradas: {len(rates+1)}", footer_style))
             conteudo.append(Spacer(1, 6))
 
             blocos = [b.strip() for b in historico.strip().split("----------") if b.strip()]
@@ -207,6 +149,8 @@ def relatorio(page):
 
             # ----------- Nova página para Hipoglicemias -----------
             if os.path.exists(os.path.join(pasta_global, "historico_hipoe.txt")):
+                with open(os.path.join(pasta_global, "historico_hipoe.txt"), "r") as file:
+                    historico_hipoe = file.read().strip()
                 conteudo.append(NextPageTemplate('paginas_colunas'))
                 conteudo.append(PageBreak())
                 conteudo.append(Paragraph("Histórico de Hipoglicemias e Hiperglicemias:", titulo_secao_style))
@@ -323,16 +267,16 @@ def relatorio(page):
 
     
     header = ft.Container(
-        margin=ft.margin.only(top=30,right=10,left=10),
+        margin=ft.margin.only(top=30),
         content=ft.Container(
-            padding=0,
+            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
             border_radius=ft.border_radius.all(20),
             content=ft.Row(
                 controls=[
                     ft.IconButton(
                         icon_color=ft.Colors.WHITE,
                         icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,
-                        on_click=lambda _: pages.home.inicial(page),
+                        on_click=lambda _: home.inicial(page),
                     ),
                     ft.Text(
                         value="Relatório de Glicemia",
@@ -357,7 +301,7 @@ def relatorio(page):
     
     #elementos adicionais
     def toggle_sheet(e):
-        sheet.open = not sheet.open
+        if os.path.exists(os.path.join(pasta_global, "historico.txt")): sheet.open = not sheet.open
         page.update()
         
 
@@ -392,7 +336,7 @@ def relatorio(page):
     
     #construção da página
     
-    container_color = pages.brightness.brightness(page)
+    container_color = brightness.brightness(page)
     page.add(ft.Container(
         expand=True,
         margin=ft.margin.all(-10),
@@ -404,7 +348,7 @@ def relatorio(page):
                           ft.Column(controls=[
                               ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
                                 ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-                    ])],alignment=ft.MainAxisAlignment.END
+                              ])],alignment=ft.MainAxisAlignment.END
                                     )])))
     
 

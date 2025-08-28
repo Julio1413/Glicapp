@@ -1,12 +1,10 @@
 import flet as ft
-import pages.home
 import os
-import pages.pasta_global
 import datetime as dt
-import pages.brightness
+from pages import pasta_global ,home , brightness,ferramentas
 
 
-pasta_global = pages.pasta_global.pasta_global()
+pasta_global = pasta_global.pasta_global()
 
 def glicapp(page):
     page.clean()        
@@ -16,13 +14,13 @@ def glicapp(page):
     
     #container da ui superior
     page.add(ft.Container(
-        margin=ft.margin.only(top=30,right=10,left=10),
+        margin=ft.margin.only(top=30),
         content=ft.Container(
-            padding=0,
+            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
             border_radius=ft.border_radius.all(20),
             content=ft.Row(
                 controls=[
-                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:pages.home.inicial(page),icon_color=ft.Colors.WHITE),
+                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:home.inicial(page),icon_color=ft.Colors.WHITE),
                     ft.Text(value="Controle do diabetes",size=20, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
                     ft.Icon(name=ft.Icons.BLOODTYPE_ROUNDED,color=ft.Colors.WHITE,size=30),
                 ],
@@ -89,7 +87,7 @@ def glicapp(page):
             meta1 = float(meta.value)
 
             # Realizar cálculo de insulina
-            if taxa1 > meta1:
+            if taxa1 >= meta1:
                 insu = ((taxa1 - meta1) / fsi1) + (carb1 / ric1)
             else:
                 insu = carb1 / ric1
@@ -245,10 +243,10 @@ def glicapp(page):
     page.overlay.append(sheet)
     # Botões de cálculo e salvar valores
     calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo)
-    ferramentas = ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
+    tools = ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
     uibutton1 = ft.Row(spacing=15, controls=[
         calcular,
-        ft.Row(spacing=15,alignment=ft.MainAxisAlignment.END, controls=[ferramentas],expand=True),
+        ft.Row(spacing=15,alignment=ft.MainAxisAlignment.END, controls=[tools],expand=True),
         ])
 
     #action sheet
@@ -257,7 +255,7 @@ def glicapp(page):
     
     
     # Definir cor do container com base no brilho do sistema
-    container_color = pages.brightness.brightness(page)
+    container_color = brightness.brightness(page)
     page.add(ft.Stack([
         ft.Container(
             expand=True,

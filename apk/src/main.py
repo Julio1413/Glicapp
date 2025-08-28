@@ -1,14 +1,12 @@
 import flet as ft
 import os
-import pages.home
-import pages.login_page
-import pages.pasta_global
+from pages import pasta_global,home,login_page
 
-pasta_global = pages.pasta_global.pasta_global()
+pasta_global = pasta_global.pasta_global()
 
 #paginas de boas vindas
 def bem_vindo_glicapp(page):
-    pages.home.inicial(page)
+    home.inicial(page)
     snack = ft.SnackBar(content=ft.Text('Bem vindo(a) ao Glicapp!'),bgcolor=ft.Colors.GREEN,open=True)
     page.open(snack)
     page.update()
@@ -23,7 +21,7 @@ def main (page= ft.Page):
     page.add(ft.Text(f'\n'))
     
     
-    # Verifica se o arquivo de cor da página existe, se não existir, cria com
+    # Verifica se o arquivo de cor da página existe,sudo se não existir, cria com
     arquivo_cor = os.path.join(pasta_global, "page_bgcolor.txt")
     page.padding = 5
     if os.path.exists(arquivo_cor):
@@ -43,7 +41,7 @@ def main (page= ft.Page):
             caminho_arquivo = os.path.join(pasta_global, arquivo)
             if os.path.exists(caminho_arquivo):
                 os.remove(caminho_arquivo)
-        pages.login_page.login_page_1(page)
+        login_page.login_page_1(page)
     else:
         bem_vindo_glicapp(page)
 

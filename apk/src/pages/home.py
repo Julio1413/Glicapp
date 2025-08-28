@@ -1,15 +1,8 @@
 import flet as ft
 import os
-from pages.configs import *
-from pages.hipoe import *
-from pages.hipoe import* 
-from pages.graficos import* 
-from pages.relatorio import* 
-from pages.glicapp import* 
-from pages.pasta_global import* 
-from pages.info_nutri import *
+from pages import configs, hipoe, graficos, relatorio, glicapp, pasta_global, info_nutri, ferramentas
 
-pasta_global = pages.pasta_global.pasta_global()
+pasta_global = pasta_global.pasta_global()
 
 def inicial (page):
     page.clean()
@@ -39,7 +32,7 @@ def inicial (page):
     
     
     glicapp_page = ft.ElevatedButton(
-        on_click=lambda _: pages.glicapp.glicapp(page),
+        on_click=lambda _: glicapp.glicapp(page),
         width=250, height=250,
         style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
         content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
@@ -53,7 +46,7 @@ def inicial (page):
     )
 
     hipoe1_page = ft.ElevatedButton(
-        on_click=lambda _: pages.hipoe.hipoe(page),
+        on_click=lambda _: hipoe.hipoe(page),
         width=250, height=250,
         style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
         content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
@@ -67,7 +60,7 @@ def inicial (page):
     )
     
     graficos_page = ft.ElevatedButton(
-        on_click=lambda _: pages.graficos.graficos(page),
+        on_click=lambda _: graficos.graficos(page),
         width=250, height=250,
         style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
         content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
@@ -81,7 +74,7 @@ def inicial (page):
     )
     
     relatorios_page = ft.ElevatedButton(
-        on_click=lambda _: pages.relatorio.relatorio(page),
+        on_click=lambda _: relatorio.relatorio(page),
         width=250, height=250,
         style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
         content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
@@ -94,8 +87,8 @@ def inicial (page):
         ])
     )
     
-    info_nutri = ft.ElevatedButton(
-        on_click=lambda _: pages.info_nutri.info_nutri(page),
+    info_nutris = ft.ElevatedButton(
+        on_click=lambda _: info_nutri.info_nutri(page),
         width=250, height=250,
         style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
         content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
@@ -108,7 +101,7 @@ def inicial (page):
         ])
     )
     
-    menu = [glicapp_page,hipoe1_page,graficos_page,relatorios_page,info_nutri]
+    menu = [glicapp_page,hipoe1_page,graficos_page,relatorios_page,info_nutris]
     page.add(ft.Stack([
         ft.Column(scroll=ft.ScrollMode.HIDDEN, alignment=ft.MainAxisAlignment.START, width=page.width, controls=[
             ft.Container(expand=True, margin=15, content=ft.Column(controls=[
@@ -124,12 +117,12 @@ def inicial (page):
                 )
             ]))
         ]),
-        ft.Container(height=100, 
+        ft.Container(height=80, 
         content=ft.Container(blur=(10,10),alignment=ft.alignment.bottom_center,
-            padding=ft.padding.only(left=-10, right=-10, bottom=10),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
+            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding(), bottom=10),
+            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
-                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: pages.configs.configs(page)),
+                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: configs.configs(page)),
                     ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
                     ft.Icon(name=ft.Icons.HOME_ROUNDED,color=ft.Colors.WHITE,size=30)],
             ),

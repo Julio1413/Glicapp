@@ -1,11 +1,9 @@
 import flet as ft
-import pages.home
-import pages.pasta_global
 import os
 import datetime as dt
-import pages.brightness
+from pages import ferramentas, brightness, pasta_global, home
 
-pasta_global = pages.pasta_global.pasta_global()
+pasta_global = pasta_global.pasta_global()
 def hipoe(page):
     page.clean()
     arquivo_historico = os.path.join(pasta_global, "historico_hipoe.txt")
@@ -86,10 +84,11 @@ def hipoe(page):
     header = ft.Container(
         margin=ft.margin.only(top=30),
         content=ft.Container(
-            padding=0,border_radius=ft.border_radius.all(20),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
+            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
+            border_radius=ft.border_radius.all(20),
+            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
-                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: pages.home.inicial(page)),
+                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: home.inicial(page)),
                     ft.Text(value="Extremos de glicemia",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
                     ft.Icon(name=ft.Icons.LOCAL_FIRE_DEPARTMENT,size=30,color=ft.Colors.WHITE)],
             ),
@@ -121,7 +120,7 @@ def hipoe(page):
     ]))
     
     # Definir cor do container com base no brilho do sistema
-    container_color = pages.brightness.brightness(page)
+    container_color = brightness.brightness(page)
 
     page.add(
         ft.Container(

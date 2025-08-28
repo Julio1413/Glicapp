@@ -1,14 +1,11 @@
 import flet as ft
-import pages.home
-import pages.pasta_global
-import pages.brightness
 import os
 import datetime as dt
-import re
-import phonenumbers
+import re, phonenumbers , os
+from pages import brightness, pasta_global, home
 
 #obter pasta global
-pasta_global = pages.pasta_global.pasta_global()
+pasta_global = pasta_global.pasta_global()
 
 def validar_nome(nome):
     return re.fullmatch(r"[A-Za-zÀ-ÿ\s]{2,}", nome.strip()) is not None
@@ -62,7 +59,7 @@ def login_page_1(page):
                     with open(os.path.join(pasta_global, "ano_nascimento.txt"), "w") as f:
                         f.write(ano_n.value)
 
-                    pages.home.inicial(page)
+                    home.inicial(page)
                     page.add(ft.SnackBar(ft.Text("Bem-vindo(a) ao Glicapp!"), open=True, bgcolor=ft.Colors.GREEN))
         # Configuração do pop-up
         
@@ -151,7 +148,7 @@ def login_page_1(page):
     
     #construção da página
     page.add(header,ft.Text('\n',size=5))
-    container_color = pages.brightness.brightness(page)
+    container_color = brightness.brightness(page)
     page.add(
         ft.Container(
             expand=True,

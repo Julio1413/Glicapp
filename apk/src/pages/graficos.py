@@ -1,22 +1,20 @@
 import flet as ft
-import pages.home
-import pages.pasta_global
-import pages.brightness
 import os
-pasta_global = pages.pasta_global.pasta_global()
+from pages import pasta_global, home, brightness, ferramentas
+pasta_global = pasta_global.pasta_global()
 def graficos(page):
     page.clean()
     header = ft.Container(
         margin=ft.margin.only(top=30),
         content=ft.Container(
-            padding=0,
+            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
             border_radius=ft.border_radius.all(20),
             content=ft.Row(
                 controls=[
                     ft.IconButton(
                         icon_color=ft.Colors.WHITE,
                         icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,
-                        on_click=lambda _: pages.home.inicial(page),
+                        on_click=lambda _: home.inicial(page),
                     ),
                     ft.Text(
                         value="Gráficos de glicemia",
@@ -27,7 +25,7 @@ def graficos(page):
                     ),
                     ft.Icon(name=ft.Icons.INSIGHTS, color=ft.Colors.WHITE),
                 ],
-                alignment=ft.MainAxisAlignment.SPACE_AROUND,
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
             height=50,
             alignment=ft.alignment.center,
@@ -86,7 +84,7 @@ def graficos(page):
         page.clean()
         page.add(header, ft.Text('\n', size=5))
         
-        container_color = pages.brightness.brightness(page)
+        container_color = brightness.brightness(page)
         page.update()
         
         container = ft.Container(

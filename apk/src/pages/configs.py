@@ -1,10 +1,8 @@
 import flet as ft
-import pages.home
-import pages.pasta_global
-import os
-import phonenumbers
-import re
-pasta_global = pages.pasta_global.pasta_global()
+import os, phonenumbers, re
+from pages import pasta_global, home, ferramentas
+pasta_global = pasta_global.pasta_global()
+
 def configs(page):
     page.clean()
     #configuração de edição de dados
@@ -179,11 +177,11 @@ def configs(page):
     #página
     header = ft.Container(
         margin=ft.margin.only(top=30),
-        content=ft.Container( padding=ft.padding.only(left=10, right=10, bottom=10),
+        content=ft.Container( padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding(), bottom=10),
             border_radius=ft.border_radius.all(20),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
+            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
-                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: pages.home.inicial(page)),
+                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: home.inicial(page)),
                     ft.Text(value="Configurações",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD,text_align=ft.TextAlign.CENTER),
                     ft.Icon(name=ft.Icons.SETTINGS,size=30,color=ft.Colors.WHITE)],
             ),
@@ -220,15 +218,22 @@ def configs(page):
     with open(os.path.join(pasta_global, "bright_mode.txt"), "r") as file:
         bright_options.selected_index = int(file.read())
         
-        
+    def abrir_termos():
+        page.launch_url("https://sites.google.com/view/cubepy/nossos-apps/glicapp/termos-de-uso-e-pol%C3%ADtica-de-privacidade-glicapp")
+        page.update()
     #construção da página
-    page.add(ft.Column(spacing=10,controls=[
-        ft.Divider(height=0.5),
+    page.add(ft.Column(expand=True,spacing=10,controls=[
         bright_options,
         ft.Divider(height=0.5),
         ft.ElevatedButton(text='Cor de fundo',icon=ft.Icons.COLOR_LENS_ROUNDED,width=page.width,on_click=color_config),
         ft.Divider(height=0.5),
         ft.ElevatedButton(text='Editar dados',icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados),
         ft.Divider(height=0.5),
+        
+        #termos de uso e privacidade
+        ft.Column(alignment=ft.MainAxisAlignment.END,expand=True,controls=[
+            ft.ElevatedButton(bgcolor=ft.Colors.TRANSPARENT,text='Termos de uso e política de privacidade',icon=ft.Icons.LOCK_ROUNDED,width=page.width,on_click=lambda _:abrir_termos()),
+            ft.Text('\n',size=1)
+        ])
     ]))
     page.update()

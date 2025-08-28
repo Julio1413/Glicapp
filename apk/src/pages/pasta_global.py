@@ -1,5 +1,4 @@
-import platform
-import os
+import platform, os
 def pasta_global():
     sistema = platform.system()
 

@@ -1,22 +1,20 @@
 import flet as ft
-import pages.home
-import pages.pasta_global
-import pages.brightness
 import requests
+from pages import ferramentas, brightness, home, pasta_global
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
-pasta_global = pages.pasta_global.pasta_global()
+pasta_global = pasta_global.pasta_global()
 def info_nutri(page):
     page.clean()
     progress_bar = ft.ProgressBar(visible=False,bgcolor=ft.Colors.BLUE)
     page.add(ft.Container(
-        margin=ft.margin.only(top=30,right=10,left=10),
+        margin=ft.margin.only(top=30),
         content=ft.Container(
-            padding=0,
+            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
             border_radius=ft.border_radius.all(20),
             content=ft.Row(
                 controls=[
-                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:pages.home.inicial(page),icon_color=ft.Colors.WHITE),
+                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:home.inicial(page),icon_color=ft.Colors.WHITE),
                     ft.Text(value="Buscar alimentos",size=20, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
                     ft.Icon(name=ft.Icons.FASTFOOD_ROUNDED,color=ft.Colors.WHITE,size=30),
                 ],
@@ -127,7 +125,7 @@ def info_nutri(page):
 
             resultados.controls.append(
                 ft.Container(opacity=0.5,
-                    content=ft.Text(item_text, size=12,selectable=True,color=pages.brightness.brightness_text(page)),
+                    content=ft.Text(item_text, size=12,selectable=True,color=brightness.brightness_text(page)),
                     padding=ft.padding.all(6),
                     bgcolor=ft.Colors.GREY,
                     border_radius=ft.border_radius.all(8),
@@ -140,7 +138,7 @@ def info_nutri(page):
     btn_pesquisar.on_click = pesquisar
 
     # Layout principal
-    container_color = pages.brightness.brightness(page)
+    container_color = brightness.brightness(page)
     page.add(
         ft.Container(
             expand=True,
