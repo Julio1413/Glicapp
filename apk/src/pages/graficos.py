@@ -1,7 +1,7 @@
 import flet as ft
 import os
-from pages import pasta_global, home, brightness, ferramentas
-pasta_global = pasta_global.pasta_global()
+from pages import  home, ferramentas
+pasta_global = ferramentas.pasta_global()
 def graficos(page):
     page.clean()
     header = ft.Container(
@@ -31,7 +31,11 @@ def graficos(page):
             alignment=ft.alignment.center,
         ),
     )
-
+    page.add(header,ft.Text('\n', size=5))
+    coluna_principal=ft.Column(
+            alignment=ft.MainAxisAlignment.START,
+            controls=[]
+            )
     def read_and_process_file():
         rates = []
         file_path = os.path.join(pasta_global, "base_historico.txt")
@@ -49,14 +53,13 @@ def graficos(page):
         data = read_and_process_file()
         
         if not data:
-            page.add(header)
-            page.add(ft.Text("Histórico não encontrado ou excluído.", size=16, weight=ft.FontWeight.BOLD))
+            coluna_principal.controls.append(ft.Text("Histórico não encontrado ou excluído.", size=16, weight=ft.FontWeight.BOLD))
             page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
             page.update()
             return
         
-        media_rates = sum(data) // len(data)
-        quantidade_taxas = len(data)
+        media_rates = sum(data) // (len(data)+1)
+        quantidade_taxas = len(data) +1
         
         data_points = [ft.LineChartDataPoint(i + 1, rate) for i, rate in enumerate(data)]
         
@@ -80,27 +83,23 @@ def graficos(page):
         media_text = ft.Text(f"Média: {media_rates:.0f}", size=14, weight=ft.FontWeight.BOLD)
         quantidade_text = ft.Text(f"Taxas salvas: {quantidade_taxas}", size=14, weight=ft.FontWeight.BOLD)
         vg = ft.Text("Visão geral:", size=25, weight=ft.FontWeight.BOLD)
-        
+        coluna_principal.controls.append(vg,media_text, quantidade_text, chart)
         page.clean()
         page.add(header, ft.Text('\n', size=5))
         
-        container_color = brightness.brightness(page)
         page.update()
         
-        container = ft.Container(
-            expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
-            bgcolor=container_color,
-            alignment=ft.alignment.center,
-            content=ft.Column(
-                alignment=ft.MainAxisAlignment.START,
-                controls=[vg, media_text, quantidade_text, chart]
-            )
+    container = ft.Container(
+        expand=True,
+        margin=ft.margin.all(-10),
+        padding=ft.padding.all(17),
+        border_radius=ft.border_radius.only(top_left=35, top_right=35),
+        bgcolor=ferramentas.brightness(page),
+        alignment=ft.alignment.center,
+        content=coluna_principal
         )
         
-        page.add(container)
+    page.add(container)
     
     load_chart(e=None)
     page.update()

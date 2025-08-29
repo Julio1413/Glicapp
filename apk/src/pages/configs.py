@@ -1,7 +1,7 @@
 import flet as ft
 import os, phonenumbers, re
-from pages import pasta_global, home, ferramentas
-pasta_global = pasta_global.pasta_global()
+from pages import home, ferramentas
+pasta_global = ferramentas.pasta_global()
 
 def configs(page):
     page.clean()
@@ -18,7 +18,7 @@ def configs(page):
                 return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.NATIONAL)
             except Exception:
                 return None
-        nome_fill = ft.TextField(label='Insira seu nome', keyboard_type=ft.KeyboardType.TEXT, color=ft.Colors.BLACK)
+        nome_fill = ft.TextField(label='Seu nome', keyboard_type=ft.KeyboardType.TEXT, color=ft.Colors.BLACK)
         tel_fill = ft.TextField(label='Telefone', hint_text="(00) 00000-0000", keyboard_type=ft.KeyboardType.PHONE, color=ft.Colors.BLACK)
         email_fill = ft.TextField(label='E-mail', keyboard_type=ft.KeyboardType.EMAIL, color=ft.Colors.BLACK)
 
@@ -232,7 +232,7 @@ def configs(page):
         
         #termos de uso e privacidade
         ft.Column(alignment=ft.MainAxisAlignment.END,expand=True,controls=[
-            ft.ElevatedButton(bgcolor=ft.Colors.TRANSPARENT,text='Termos de uso e política de privacidade',icon=ft.Icons.LOCK_ROUNDED,width=page.width,on_click=lambda _:abrir_termos()),
+            ft.ElevatedButton(text='Termos de uso e política de privacidade',icon=ft.Icons.LOCK_ROUNDED,width=page.width,on_click=lambda _:abrir_termos(),style=ft.ButtonStyle(color=ft.Colors.WHITE70,bgcolor=ft.Colors.TRANSPARENT )),
             ft.Text('\n',size=1)
         ])
     ]))

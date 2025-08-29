@@ -1,8 +1,8 @@
 import flet as ft
 import os
-from pages import pasta_global,home,login_page
+from pages import ferramentas,home,login_page
 
-pasta_global = pasta_global.pasta_global()
+pasta_global = ferramentas.pasta_global()
 
 #paginas de boas vindas
 def bem_vindo_glicapp(page):

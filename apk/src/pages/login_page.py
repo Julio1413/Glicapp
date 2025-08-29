@@ -1,11 +1,10 @@
 import flet as ft
-import os
 import datetime as dt
 import re, phonenumbers , os
-from pages import brightness, pasta_global, home
+from pages import ferramentas, home
 
 #obter pasta global
-pasta_global = pasta_global.pasta_global()
+pasta_global = ferramentas.pasta_global()
 
 def validar_nome(nome):
     return re.fullmatch(r"[A-Za-zÀ-ÿ\s]{2,}", nome.strip()) is not None
@@ -30,6 +29,9 @@ def login_page_1(page):
     page.bgcolor = ft.Colors.LIGHT_BLUE
 
     def confirmar (e):
+        def abrir_termos():
+            page.launch_url("https://sites.google.com/view/cubepy/nossos-apps/glicapp/termos-de-uso-e-política-de-privacidade-glicapp")
+            page.update()
         def cancelar(e):
             dialog.open = False
             page.update()
@@ -84,9 +86,10 @@ def login_page_1(page):
                                     ft.Divider(height=1),
                                     ft.Text('\n',size=3),
                                     
-                                    ft.Text('Ao continuar, você concorda com as política de uso e privacidade do aplicativo.',size=15,weight=ft.FontWeight.BOLD),
-                                    ft.ElevatedButton(text='Política de uso e privacidade',icon=ft.Icons.OPEN_IN_BROWSER_ROUNDED,on_click=None),
-                                    ft.Text('\n',expand=True),
+                                    ft.Text('Ao continuar, você concorda com as política de uso e privacidade do Glicapp.',size=15,weight=ft.FontWeight.BOLD),
+                                    ft.Column(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[
+                                        ft.Row(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[ft.ElevatedButton(style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=15)),text='Política de uso e privacidade',icon=ft.Icons.LOCK_ROUNDED,height = 100,on_click= lambda _:abrir_termos())]),
+                                        ]),
                                     
                                     ft.Divider(height=1),
                                     
@@ -148,7 +151,7 @@ def login_page_1(page):
     
     #construção da página
     page.add(header,ft.Text('\n',size=5))
-    container_color = brightness.brightness(page)
+    container_color = ferramentas.brightness(page)
     page.add(
         ft.Container(
             expand=True,

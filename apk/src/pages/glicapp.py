@@ -1,10 +1,10 @@
 import flet as ft
 import os
 import datetime as dt
-from pages import pasta_global ,home , brightness,ferramentas
+from pages import home ,ferramentas
 
 
-pasta_global = pasta_global.pasta_global()
+pasta_global = ferramentas.pasta_global()
 
 def glicapp(page):
     page.clean()        
@@ -255,7 +255,7 @@ def glicapp(page):
     
     
     # Definir cor do container com base no brilho do sistema
-    container_color = brightness.brightness(page)
+    container_color = ferramentas.brightness(page)
     page.add(ft.Stack([
         ft.Container(
             expand=True,

@@ -1,13 +1,13 @@
 import flet as ft
 import datetime as dt
 import os, segno,requests
-from pages import brightness, pasta_global, home, ferramentas
+from pages import home, ferramentas
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, NextPageTemplate, PageBreak,Image
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib.enums import TA_CENTER
-pasta_global = pasta_global.pasta_global()
+pasta_global = ferramentas.pasta_global()
 
 def relatorio(page):
     page.clean()
@@ -336,7 +336,7 @@ def relatorio(page):
     
     #construção da página
     
-    container_color = brightness.brightness(page)
+    container_color = ferramentas.brightness(page)
     page.add(ft.Container(
         expand=True,
         margin=ft.margin.all(-10),

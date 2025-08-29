@@ -1,1 +1,1 @@
-#nada
+print('Obrigado por usar o Glicapp!')

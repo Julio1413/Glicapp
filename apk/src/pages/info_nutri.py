@@ -1,9 +1,9 @@
 import flet as ft
 import requests
-from pages import ferramentas, brightness, home, pasta_global
+from pages import ferramentas, home
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
-pasta_global = pasta_global.pasta_global()
+pasta_global = ferramentas.pasta_global()
 def info_nutri(page):
     page.clean()
     progress_bar = ft.ProgressBar(visible=False,bgcolor=ft.Colors.BLUE)
@@ -125,7 +125,7 @@ def info_nutri(page):
 
             resultados.controls.append(
                 ft.Container(opacity=0.5,
-                    content=ft.Text(item_text, size=12,selectable=True,color=brightness.brightness_text(page)),
+                    content=ft.Text(item_text, size=12,selectable=True,color=ferramentas.brightness_text(page)),
                     padding=ft.padding.all(6),
                     bgcolor=ft.Colors.GREY,
                     border_radius=ft.border_radius.all(8),
@@ -138,7 +138,7 @@ def info_nutri(page):
     btn_pesquisar.on_click = pesquisar
 
     # Layout principal
-    container_color = brightness.brightness(page)
+    container_color = ferramentas.brightness(page)
     page.add(
         ft.Container(
             expand=True,

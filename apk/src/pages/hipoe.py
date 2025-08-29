@@ -1,9 +1,8 @@
 import flet as ft
 import os
 import datetime as dt
-from pages import ferramentas, brightness, pasta_global, home
-
-pasta_global = pasta_global.pasta_global()
+from pages import ferramentas, home
+pasta_global = ferramentas.pasta_global()
 def hipoe(page):
     page.clean()
     arquivo_historico = os.path.join(pasta_global, "historico_hipoe.txt")
@@ -120,7 +119,7 @@ def hipoe(page):
     ]))
     
     # Definir cor do container com base no brilho do sistema
-    container_color = brightness.brightness(page)
+    container_color = ferramentas.brightness(page)
 
     page.add(
         ft.Container(

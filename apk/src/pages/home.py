@@ -1,8 +1,8 @@
 import flet as ft
 import os
-from pages import configs, hipoe, graficos, relatorio, glicapp, pasta_global, info_nutri, ferramentas
+from pages import configs, hipoe, graficos, relatorio, glicapp, info_nutri, ferramentas
 
-pasta_global = pasta_global.pasta_global()
+pasta_global = ferramentas.pasta_global()
 
 def inicial (page):
     page.clean()
