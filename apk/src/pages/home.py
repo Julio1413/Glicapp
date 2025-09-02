@@ -2,10 +2,11 @@ import flet as ft
 import os
 from pages import configs, hipoe, graficos, relatorio, glicapp, info_nutri, ferramentas
 
-pasta_global = ferramentas.pasta_global()
 
 def inicial (page):
     page.clean()
+    page.route = "/"
+    pasta_global = ferramentas.pasta_global()
     page.floating_action_button = None
     if os.path.exists(os.path.join(pasta_global, "bright_mode.txt")):
         with open(os.path.join(pasta_global, "bright_mode.txt"), "r") as file:
@@ -30,82 +31,32 @@ def inicial (page):
 
     page.update()
     
-    
-    glicapp_page = ft.ElevatedButton(
-        on_click=lambda _: glicapp.glicapp(page),
+    def botoes_g(texto,icon,funcao):
+        return ft.ElevatedButton(
+        on_click=funcao,
         width=250, height=250,
-        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
+        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=20)),
         content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
             ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Icon(name=ft.Icons.MEDICAL_INFORMATION_ROUNDED, size=100, color=icon_color),
+                ft.Icon(name=icon, size=100, color=icon_color),
                 ]),
             ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text("Controle do diabetes", size=12, text_align=ft.TextAlign.CENTER)
+                ft.Text(texto, size=12, text_align=ft.TextAlign.CENTER)
                 ]),
         ])
-    )
-
-    hipoe1_page = ft.ElevatedButton(
-        on_click=lambda _: hipoe.hipoe(page),
-        width=250, height=250,
-        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
-        content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Icon(name=ft.Icons.LOCAL_FIRE_DEPARTMENT, size=100, color=icon_color),
-                ]),
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(f"Histórico de extremos", size=12, text_align=ft.TextAlign.CENTER)
-                ]),
-        ])
-    )
+        )
     
-    graficos_page = ft.ElevatedButton(
-        on_click=lambda _: graficos.graficos(page),
-        width=250, height=250,
-        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
-        content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Icon(name=ft.Icons.INSIGHTS, size=100, color=icon_color),
-                ]),
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(f"Gráficos de glicemia", size=12, text_align=ft.TextAlign.CENTER)
-                ]),
-        ])
-    )
-    
-    relatorios_page = ft.ElevatedButton(
-        on_click=lambda _: relatorio.relatorio(page),
-        width=250, height=250,
-        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
-        content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Icon(name=ft.Icons.DESCRIPTION_ROUNDED, size=100, color=icon_color),
-                ]),
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(f"Relatório de glicemia", size=12, text_align=ft.TextAlign.CENTER)
-                ]),
-        ])
-    )
-    
-    info_nutris = ft.ElevatedButton(
-        on_click=lambda _: info_nutri.info_nutri(page),
-        width=250, height=250,
-        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
-        content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Icon(name=ft.Icons.FASTFOOD_ROUNDED, size=100, color=icon_color),
-                ]),
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(f"Buscar alimentos", size=12, text_align=ft.TextAlign.CENTER)
-                ]),
-        ])
-    )
-    
-    menu = [glicapp_page,hipoe1_page,graficos_page,relatorios_page,info_nutris]
+    menu = [
+        botoes_g("Controle do diabetes",ft.Icons.MEDICAL_INFORMATION_ROUNDED,lambda _:glicapp.glicapp(page)),
+        botoes_g('Histórico de extremos',ft.Icons.LOCAL_FIRE_DEPARTMENT,lambda _:hipoe.hipoe(page)),
+        botoes_g('Gráficos de glicemia',ft.Icons.INSIGHTS,lambda _:graficos.graficos(page)),
+        botoes_g('Relatório de glicemia',ft.Icons.DESCRIPTION_ROUNDED,lambda _:relatorio.relatorio(page)),
+        botoes_g('Buscar alimentos',ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,lambda _:info_nutri.info_nutri(page)),
+    ]
     page.add(ft.Stack([
         ft.Column(scroll=ft.ScrollMode.HIDDEN, alignment=ft.MainAxisAlignment.START, width=page.width, controls=[
             ft.Container(expand=True, margin=15, content=ft.Column(controls=[
-                ft.Text("\n", size=35),
+                ft.Text("\n", size=27),
                 ft.GridView(
                     expand=True,
                     runs_count=7,
@@ -117,16 +68,7 @@ def inicial (page):
                 )
             ]))
         ]),
-        ft.Container(height=80, 
-        content=ft.Container(blur=(10,10),alignment=ft.alignment.bottom_center,
-            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding(), bottom=10),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                controls=[
-                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.SETTINGS_ROUNDED,on_click=lambda _: configs.configs(page)),
-                    ft.Text(value="Glicapp",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
-                    ft.Icon(name=ft.Icons.HOME_ROUNDED,color=ft.Colors.WHITE,size=30)],
-            ),
-        ),
-    ),
+        ferramentas.header(titulo="Glicapp", icone=ft.Icons.HOME_ROUNDED, page=page, destino=configs.configs,icone_btn=ft.Icons.SETTINGS_ROUNDED)
+
     ], expand=True))
 

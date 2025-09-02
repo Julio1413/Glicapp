@@ -2,8 +2,8 @@ import flet as ft
 import os
 import datetime as dt
 from pages import ferramentas, home
-pasta_global = ferramentas.pasta_global()
 def hipoe(page):
+    pasta_global = ferramentas.pasta_global()
     page.clean()
     arquivo_historico = os.path.join(pasta_global, "historico_hipoe.txt")
     def excluir_historico_hipoe(_):
@@ -11,52 +11,26 @@ def hipoe(page):
             if os.path.exists(arquivo_historico):
                 os.remove(arquivo_historico)
             page.open(ft.SnackBar(content=ft.Text("Histórico excluído com sucesso!"),bgcolor=ft.Colors.GREEN))
-            hipoe_texto.value = " "
-            popup_exclusao.open = False
+            hipoe_texto.value = ''
+            dialogo.open = False
             page.update()
 
-        def cancelar_exclusao_hipoe(_):
-            popup_exclusao.open = False
-            page.update()
-
-        popup_exclusao = ft.AlertDialog(bgcolor=ft.Colors.TRANSPARENT,barrier_color=ft.Colors.TRANSPARENT,
-                content=
-                    ft.Container(
-                            blur=(15,15),
-                            bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                            margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                            border_radius=ft.border_radius.all(20),
-                            expand=True,
-                            height=360,
-                            width=400,
-                            padding=ft.padding.all(6),
-                            content=ft.Column(
-                                alignment=ft.MainAxisAlignment.START,
-                                controls=[
-                                    ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[
-                                        ft.Icon(name=ft.Icons.DELETE_ROUNDED),
-                                        ft.Text("Excluir histórico.",size=15,weight=ft.FontWeight.BOLD),
-                                        ft.IconButton(tooltip='Seus dados serão excluídos permanentemente.',icon=ft.Icons.INFO),
-                                    ]),
-                                    ft.Divider(height=1),
-                                    ft.Text('\n',size=3),
-                                    
-                                    ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
-                                        ft.Icon(name=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=100),
+        dialogo = ferramentas.dialog(
+            page=page,
+            titulo='Excluir histórico',
+            icone_d=ft.Icons.DELETE,
+            icone_e=ft.Icons.INFO,
+            funcao_btn=confirmar_exclusao_hipoe,
+            texto_btn='Excluir',
+            conteudo=[
+                ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
+                                        ft.Icon(name=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=130),
                                     ]),
                                     ft.Text("Tem certeza que deseja excluir o histórico?",size=15,weight=ft.FontWeight.BOLD),
-                                    
-                                    ft.Text('\n',expand=True),
-                                    
-                                    ft.Divider(height=1),
-                                    
-                                    ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
-                                        ft.TextButton("Cancelar",on_click=cancelar_exclusao_hipoe),
-                                        ft.TextButton("Excluir",on_click=confirmar_exclusao_hipoe),
-                                    ])
-                                    ])))
-        page.overlay.append(popup_exclusao)
-        popup_exclusao.open = True
+            ]
+        )
+        if os.path.exists(os.path.join(pasta_global,'historico_hipoe.txt')):page.open(dialogo)
+        else: page.open(ft.SnackBar(content=ft.Text("Hostórico não encontrado ou excluído!"),bgcolor=ft.Colors.RED))
         page.update()
 
 
@@ -79,22 +53,8 @@ def hipoe(page):
                 hipoe_texto.value = file.read()
         else:
             hipoe_texto.value = " "
-
-    header = ft.Container(
-        margin=ft.margin.only(top=30),
-        content=ft.Container(
-            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
-            border_radius=ft.border_radius.all(20),
-            content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                controls=[
-                    ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: home.inicial(page)),
-                    ft.Text(value="Extremos de glicemia",color=ft.Colors.WHITE,size=20,weight=ft.FontWeight.BOLD),
-                    ft.Icon(name=ft.Icons.LOCAL_FIRE_DEPARTMENT,size=30,color=ft.Colors.WHITE)],
-            ),
-            height=50,
-        ),
-    )
-    page.add(header,ft.Text('\n',size=5))
+    #header da pagina
+    page.add(ferramentas.header(titulo='Extremos de glicemia',icone=ft.Icons.LOCAL_FIRE_DEPARTMENT,page=page))
 
     #campos de entrada
     taxa_hipoe = ft.TextField(label="Taxa", keyboard_type=ft.KeyboardType.NUMBER)
@@ -118,27 +78,12 @@ def hipoe(page):
         ft.ElevatedButton("Excluir histórico",icon=ft.Icons.DELETE, on_click=excluir_historico_hipoe),
     ]))
     
-    # Definir cor do container com base no brilho do sistema
-    container_color = ferramentas.brightness(page)
-
-    page.add(
-        ft.Container(
-            expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
-            bgcolor=container_color,
-            alignment=ft.alignment.center,
-            content=ft.Column(
-                alignment=ft.MainAxisAlignment.CENTER,
-                controls=[
-                    linehipoe1,
-                    hipoebutton1,
-                    hipoe_texto,
-                    hipoebutton2,
-                ]
-            )
-        )
-    )
+    page.add(ferramentas.container(page=page,controles=[
+            linehipoe1,
+            hipoebutton1,
+            hipoe_texto,
+            hipoebutton2
+    ]))
+    
 
     page.update()

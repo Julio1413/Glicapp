@@ -3,29 +3,10 @@ import requests
 from pages import ferramentas, home
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
-pasta_global = ferramentas.pasta_global()
 def info_nutri(page):
     page.clean()
     progress_bar = ft.ProgressBar(visible=False,bgcolor=ft.Colors.BLUE)
-    page.add(ft.Container(
-        margin=ft.margin.only(top=30),
-        content=ft.Container(
-            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
-            border_radius=ft.border_radius.all(20),
-            content=ft.Row(
-                controls=[
-                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:home.inicial(page),icon_color=ft.Colors.WHITE),
-                    ft.Text(value="Buscar alimentos",size=20, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
-                    ft.Icon(name=ft.Icons.FASTFOOD_ROUNDED,color=ft.Colors.WHITE,size=30),
-                ],
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            ),
-            height=50,
-            alignment=ft.alignment.center,
-        ),
-    ),
-      ft.Text(f'\n',size=5)       
-             )
+    page.add(ferramentas.header(titulo="Buscar alimentos",icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page))
     
      # Inputs
     input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT)
@@ -138,27 +119,13 @@ def info_nutri(page):
     btn_pesquisar.on_click = pesquisar
 
     # Layout principal
-    container_color = ferramentas.brightness(page)
-    page.add(
-        ft.Container(
-            expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
-            bgcolor=container_color,
-            alignment=ft.alignment.center,
-            content=ft.Column(
-                alignment=ft.MainAxisAlignment.CENTER,
-                controls=[
-                    progress_bar,
-                    input_alimento,
-                    input_quantidade,
-                    btn_pesquisar,
-                    resultados,
-                    atribuicao,
-                ]
-            )
-        )
-    )
+    page.add(ferramentas.container(page=page,controles=[
+        progress_bar,
+        input_alimento,
+        input_quantidade,
+        btn_pesquisar,
+        resultados,
+        atribuicao,
+    ]))
     
     page.update()

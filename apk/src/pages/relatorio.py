@@ -7,9 +7,9 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib.enums import TA_CENTER
-pasta_global = ferramentas.pasta_global()
 
 def relatorio(page):
+    pasta_global = ferramentas.pasta_global()
     page.clean()
 
     fonte_texto = 10
@@ -137,8 +137,8 @@ def relatorio(page):
             conteudo.append(NextPageTemplate('paginas_colunas'))
             conteudo.append(PageBreak())
             conteudo.append(Paragraph("Histórico de Glicemia:", titulo_secao_style))
-            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates+1)}", footer_style))
-            conteudo.append(Paragraph(f"Taxas registradas: {len(rates+1)}", footer_style))
+            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates) if rates else 0}", footer_style))
+            conteudo.append(Paragraph(f"Taxas registradas: {len(rates)}", footer_style))
             conteudo.append(Spacer(1, 6))
 
             blocos = [b.strip() for b in historico.strip().split("----------") if b.strip()]
@@ -181,47 +181,22 @@ def relatorio(page):
                     page.open(ft.SnackBar(ft.Text('Texto copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
                     page.update()    
                 #alert dialog
-                def fechar (e):
-                    dialog.open = False
-                    page.update()
-                dialog = ft.AlertDialog(scrollable=ft.ScrollMode.ADAPTIVE,bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
-                    content=ft.Container(
-                                    blur=(15,15),
-                                    bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                                    margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                                    border_radius=ft.border_radius.all(20),
-                                    width = 400,
-                                    height = 460,
-                                    padding=ft.padding.all(6),
-                                    content=ft.Column(scroll=ft.ScrollMode.AUTO,
-                                        alignment=ft.MainAxisAlignment.START,
-                                        controls=[
-                                            ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[
-                                                ft.Icon(name=ft.Icons.QR_CODE_ROUNDED),
-                                                ft.Text("Relatório de Glicemia",size=15,weight=ft.FontWeight.BOLD),
-                                                ft.IconButton(tooltip='Compartilhe seu histórico de glicemia!',icon=ft.Icons.DESCRIPTION_ROUNDED)
-                                            ]),
-                                            ft.Divider(height=1),
-                                            ft.Text('\n',size=3),
-                                            
-                                            ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
-                                                ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
-                                            ]),
-                                            ft.Divider(height=1),
-                                            ft.ElevatedButton(width=400,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
-                                            ft.ElevatedButton(width=400,text='Copiar link',icon=ft.Icons.COPY,on_click=lambda _: copy_link(e)),
-                                            
-                                            ft.Text('\n',size=1,expand=True),
-                                            
-                                            ft.Divider(height=1),
-                                            
-                                            ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
-                                                ft.TextButton("Cancelar",on_click=lambda _:fechar(e)),
-                                            ])
-                                            ])),
-                    open=True,
+                dialogo = ferramentas.dialog(
+                    page=page,
+                    titulo='Relatório',
+                    icone_d=ft.Icons.PICTURE_AS_PDF_ROUNDED,
+                    icone_e=ft.Icons.QR_CODE_ROUNDED,
+                    conteudo=[
+                        
+                            ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
+                                ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
+                            ]),
+                            ft.Divider(height=1),
+                            ft.ElevatedButton(width=400,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
+                            ft.ElevatedButton(width=400,text='Copiar link',icon=ft.Icons.COPY,on_click=lambda _: copy_link(e)),
+                    ]
                 )
-                page.overlay.append(dialog)
+                page.open(dialogo)
                 page.update()
             else:
                 erro_api = resposta.json().get("status", "Erro desconhecido")
@@ -264,36 +239,7 @@ def relatorio(page):
         toggle_sheet(e)
         page.update()
 
-
-    
-    header = ft.Container(
-        margin=ft.margin.only(top=30),
-        content=ft.Container(
-            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
-            border_radius=ft.border_radius.all(20),
-            content=ft.Row(
-                controls=[
-                    ft.IconButton(
-                        icon_color=ft.Colors.WHITE,
-                        icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,
-                        on_click=lambda _: home.inicial(page),
-                    ),
-                    ft.Text(
-                        value="Relatório de Glicemia",
-                        color=ft.Colors.WHITE,
-                        size=20,
-                        weight=ft.FontWeight.BOLD,
-                        text_align=ft.TextAlign.CENTER,
-                    ),
-                    ft.Icon(name=ft.Icons.DESCRIPTION_ROUNDED, color=ft.Colors.WHITE),
-                ],
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            ),
-            height=50,
-            alignment=ft.alignment.center,
-        ),
-    )
-    page.add(header,ft.Text('\n',size=5))
+    page.add(ferramentas.header(titulo='Relatório de glicemia',icone=ft.Icons.DESCRIPTION_ROUNDED,page=page))
     
     #elementos da página
     
@@ -302,6 +248,7 @@ def relatorio(page):
     #elementos adicionais
     def toggle_sheet(e):
         if os.path.exists(os.path.join(pasta_global, "historico.txt")): sheet.open = not sheet.open
+        else: page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
         page.update()
         
 
@@ -334,25 +281,16 @@ def relatorio(page):
     page.overlay.append(sheet)
      
     
-    #construção da página
     
-    container_color = ferramentas.brightness(page)
-    page.add(ft.Container(
-        expand=True,
-        margin=ft.margin.all(-10),
-        padding=ft.padding.all(17),
-        border_radius=ft.border_radius.only(top_left=35, top_right=35),
-        bgcolor=container_color,
-        alignment=ft.alignment.center,
-        content=ft.Stack([relt,
-                          ft.Column(controls=[
-                              ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
-                                ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-                              ])],alignment=ft.MainAxisAlignment.END
-                                    )])))
-    
-
     # Adicionando o elementos à página
+    page.add(ferramentas.container(page=page,controles=[
+        ft.Stack([relt,
+        ft.Column(controls=[
+            ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
+            ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
+            ])],alignment=ft.MainAxisAlignment.END
+                )])
+    ]))
 
     carregar_relatorio()
     page.update()

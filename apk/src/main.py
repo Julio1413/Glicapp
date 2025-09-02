@@ -19,8 +19,8 @@ def main (page= ft.Page):
     page.scroll = 'none'
     arquivos = ['nome.txt', 'dia_nascimento.txt', 'mes_nascimento.txt', 'ano_nascimento.txt', 'telefone.txt', 'email.txt']
     page.add(ft.Text(f'\n'))
-    
-    
+
+
     # Verifica se o arquivo de cor da página existe,sudo se não existir, cria com
     arquivo_cor = os.path.join(pasta_global, "page_bgcolor.txt")
     page.padding = 5

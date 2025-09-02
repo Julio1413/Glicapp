@@ -35,7 +35,6 @@ def login_page_1(page):
         def cancelar(e):
             dialog.open = False
             page.update()
-            page.update()
         def login_process(e):
             nome = nome_fill.value.strip()
             telefone = tel_fill.value.strip()
@@ -151,28 +150,14 @@ def login_page_1(page):
     
     #construção da página
     page.add(header,ft.Text('\n',size=5))
-    container_color = ferramentas.brightness(page)
-    page.add(
-        ft.Container(
-            expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
-            bgcolor=container_color,
-            alignment=ft.alignment.top_center,
-            content=ft.Column(
-                alignment=ft.MainAxisAlignment.START,
-                controls=[
-                    ft.Text('  Seus dados serão salvos localmente.',size=15,weight=ft.FontWeight.BOLD),
-                    nome_fill,
-                    email_fill,
-                    tel_fill,
-                    ft.Text('  Data de nascimento.',size=15,weight=ft.FontWeight.BOLD),
-                    data_fill,
-                    aviso, 
-                    linebtn       
-                ]
-            )
-        )
-    )
+    page.add(ferramentas.container(page=page,controles=[
+        ft.Text('  Seus dados serão salvos localmente.',size=15,weight=ft.FontWeight.BOLD),
+        nome_fill,
+        email_fill,
+        tel_fill,
+        ft.Text('  Data de nascimento.',size=15,weight=ft.FontWeight.BOLD),
+        data_fill,
+        aviso, 
+        linebtn       
+    ]))
 

@@ -4,36 +4,19 @@ import datetime as dt
 from pages import home ,ferramentas
 
 
-pasta_global = ferramentas.pasta_global()
 
 def glicapp(page):
     page.clean()        
+    pasta_global = ferramentas.pasta_global()
     #ler informações de login
     with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
                 nome_variavel = file.read()
     
     #container da ui superior
-    page.add(ft.Container(
-        margin=ft.margin.only(top=30),
-        content=ft.Container(
-            padding=ft.padding.only(left=ferramentas.padding(), right=ferramentas.padding()),
-            border_radius=ft.border_radius.all(20),
-            content=ft.Row(
-                controls=[
-                    ft.IconButton(icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _:home.inicial(page),icon_color=ft.Colors.WHITE),
-                    ft.Text(value="Controle do diabetes",size=20, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
-                    ft.Icon(name=ft.Icons.BLOODTYPE_ROUNDED,color=ft.Colors.WHITE,size=30),
-                ],
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            ),
-            height=50,
-            alignment=ft.alignment.center,
-        ),
-    ))
+    page.add(ferramentas.header(titulo="Controle do diabetes",icone=ft.Icons.BLOODTYPE_ROUNDED,page=page))
     
     # Caminho do arquivo de histórico
     arquivo_historico = os.path.join(pasta_global, "historico.txt")
-    page.add(ft.Text('\n',size=5))
     # Verifica se o arquivo de histórico existe
     if os.path.exists(arquivo_historico):
         with open(arquivo_historico, "r") as file:
@@ -136,52 +119,24 @@ def glicapp(page):
             historico_variavel = ""
             historico_tela.value = historico_variavel
             page.open(ft.SnackBar(ft.Text("Histórico excluído com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
-            dialog.open = False
+            dialogo.open = False
             page.update()
 
-        def cancelar(e):
-            dialog.open = False
-            page.update()
         # Configuração do pop-up
-        
-        dialog = ft.AlertDialog(bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
-            content=ft.Container(
-                            blur=(15,15),
-                            bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                            margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                            border_radius=ft.border_radius.all(20),
-                            expand=True,
-                            height=370,
-                            width=400,
-                            padding=ft.padding.all(6),
-                            content=ft.Column(
-                                alignment=ft.MainAxisAlignment.START,
-                                controls=[
-                                    ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[
-                                        ft.Icon(name=ft.Icons.DELETE),
-                                        ft.Text("Excluir histórico",size=17,weight=ft.FontWeight.BOLD),
-                                        ft.IconButton(tooltip='Seu histórico será excluido permanentemente.',icon=ft.Icons.INFO),
+        dialogo=ferramentas.dialog(titulo='Excluir histórico',
+                            icone_d=ft.Icons.DELETE,
+                            icone_e=ft.Icons.INFO,
+                            funcao_btn=excluir_historico,
+                            texto_btn='Excluir',
+                            page=page,
+                            conteudo=[
+                                ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
+                                        ft.Icon(name=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=130),
                                     ]),
-                                    ft.Divider(height=1),
-                                    ft.Text('\n',size=3),
-                                    
-                                    ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
-                                        ft.Icon(name=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=100),
-                                    ]),
-                                    ft.Text('Você tem certeza que deseja excluir o histórico?',size=15,weight=ft.FontWeight.BOLD),
-                                    
-                                    ft.Text('\n',expand=True),
-                                    
-                                    ft.Divider(height=1),
-                                    
-                                    ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
-                                        ft.TextButton("Cancelar",on_click=cancelar),
-                                        ft.TextButton("Excluir",on_click=excluir_historico),
-                                    ])
-                                    ])),
-            open=True,
-        )
-        page.overlay.append(dialog)
+                                ft.Text('Você tem certeza que deseja excluir o histórico?',size=15,weight=ft.FontWeight.BOLD),
+                            ]
+                            )
+        page.open(dialogo)
         page.update()
         
 
@@ -207,10 +162,11 @@ def glicapp(page):
 
     #canivete suiço
     def toggle_sheet(e):
-        sheet.open = not sheet.open
+        if os.path.exists(os.path.join(pasta_global, "historico.txt")): sheet.open = not sheet.open
+        else: page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído!"), open=True,bgcolor=ft.Colors.RED))
         page.update()
     def copiar_texto(e):
-        page.set_clipboard(historico_tela.value)  # Copia o texto para a área de transferência
+        page.set_clipboard(historico_tela.value)
         page.open(ft.SnackBar(ft.Text("Histórico copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
         toggle_sheet(e)
         page.update()
@@ -255,25 +211,10 @@ def glicapp(page):
     
     
     # Definir cor do container com base no brilho do sistema
-    container_color = ferramentas.brightness(page)
-    page.add(ft.Stack([
-        ft.Container(
-            expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
-            bgcolor=container_color,
-            alignment=ft.alignment.center,
-            content=ft.Column(
-                alignment=ft.MainAxisAlignment.CENTER,
-                controls=[
-                    layout1,
-                    obs,
-                    uibutton1,
-                    historico_tela,
-                ]
-            )
-        ),
-
-    ],expand=True))
+    page.add(ferramentas.container(page=page,controles=[
+            layout1,
+            obs,
+            uibutton1,
+            historico_tela
+    ]))
     page.update()
