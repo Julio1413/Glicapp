@@ -1,12 +1,12 @@
-import flet as ft
+from flet import Page, Text, SnackBar, Colors, ThemeMode,Icons,Column,LineChart,LineChartData,LineChartDataPoint,FontWeight,Container,MainAxisAlignment
 import os
 from pages import  home, ferramentas
 def graficos(page):
     page.clean()
     pasta_global = ferramentas.pasta_global()   
-    page.add(ferramentas.header(titulo='Gráficos de glicemia',icone=ft.Icons.INSIGHTS,page=page))
-    coluna_principal=ft.Column(
-            alignment=ft.MainAxisAlignment.START,
+    page.add(ferramentas.header(titulo='Gráficos de glicemia',icone=Icons.INSIGHTS,page=page))
+    coluna_principal=Column(
+            alignment=MainAxisAlignment.START,
             controls=[]
             )
     def read_and_process_file():
@@ -26,18 +26,18 @@ def graficos(page):
         data = read_and_process_file()
         
         if not data:
-            coluna_principal.controls=[ft.Text("Histórico não encontrado ou excluído.", size=16, weight=ft.FontWeight.BOLD)]
-            page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
+            coluna_principal.controls=[Text("Histórico não encontrado ou excluído.", size=16, weight=FontWeight.BOLD)]
+            page.open(SnackBar(Text("Histórico não encontrado ou excluído."), open=True,bgcolor=Colors.RED))
             page.update()
             return
         
         media_rates = sum(data) // len(data)
         quantidade_taxas = len(data) 
         
-        data_points = [ft.LineChartDataPoint(i + 1, rate) for i, rate in enumerate(data)]
+        data_points = [LineChartDataPoint(i + 1, rate) for i, rate in enumerate(data)]
         
         data_series = [
-            ft.LineChartData(
+            LineChartData(
                 data_points=data_points,
                 stroke_width=2,
                 color=page.bgcolor,
@@ -46,16 +46,16 @@ def graficos(page):
             ),
         ]
         
-        chart = ft.LineChart(
+        chart = LineChart(
             data_series=data_series,
-            tooltip_bgcolor=ft.Colors.with_opacity(0.0, ft.Colors.GREY_100),
+            tooltip_bgcolor=Colors.with_opacity(0.0, Colors.GREY_100),
             width=350,
             height=260,
         )
         
-        media_text = ft.Text(f"Média: {media_rates:.0f}", size=14, weight=ft.FontWeight.BOLD)
-        quantidade_text = ft.Text(f"Taxas salvas: {quantidade_taxas}", size=14, weight=ft.FontWeight.BOLD)
-        vg = ft.Text("Visão geral:", size=25, weight=ft.FontWeight.BOLD)
+        media_text = Text(f"Média: {media_rates:.0f}", size=14, weight=FontWeight.BOLD)
+        quantidade_text = Text(f"Taxas salvas: {quantidade_taxas}", size=14, weight=FontWeight.BOLD)
+        vg = Text("Visão geral:", size=25, weight=FontWeight.BOLD)
         coluna_principal.controls=[vg,media_text, quantidade_text, chart]
         page.update()
         

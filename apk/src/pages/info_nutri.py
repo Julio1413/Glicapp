@@ -1,30 +1,30 @@
-import flet as ft
+from flet import Page, Text, ProgressBar, Colors, ThemeMode, Icons, Column, MainAxisAlignment, ElevatedButton, ButtonStyle, RoundedRectangleBorder, GridView, ScrollMode, Container, Row, Icon, TextAlign, Brightness, TextField, KeyboardType, ListView, padding, border_radius
 import requests
 from pages import ferramentas, home
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
 def info_nutri(page):
     page.clean()
-    progress_bar = ft.ProgressBar(visible=False,bgcolor=ft.Colors.BLUE)
-    page.add(ferramentas.header(titulo="Buscar alimentos",icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page))
+    progress_bar = ProgressBar(visible=False,bgcolor=Colors.BLUE)
+    page.add(ferramentas.header(titulo="Buscar alimentos",icone=Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page))
     
      # Inputs
-    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT)
-    input_quantidade = ft.TextField(label="Quantidade (g)", value="100", keyboard_type=ft.KeyboardType.NUMBER)
+    input_alimento = TextField(label="Nome do alimento",keyboard_type=KeyboardType.TEXT)
+    input_quantidade = TextField(label="Quantidade (g)", value="100", keyboard_type=KeyboardType.NUMBER)
 
-    btn_pesquisar = ft.ElevatedButton(text="Pesquisar",icon=ft.Icons.SEARCH_ROUNDED)
+    btn_pesquisar = ElevatedButton(text="Pesquisar",icon=Icons.SEARCH_ROUNDED)
 
-    resultados = ft.ListView(expand=True, spacing=8, padding=10, auto_scroll=False)
+    resultados = ListView(expand=True, spacing=8, padding=10, auto_scroll=False)
 
-    atribuicao = ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-            ft.Text(
+    atribuicao = Row(alignment=MainAxisAlignment.CENTER, controls=[
+            Text(
             "Dados fornecidos por Open Food Facts — base aberta e colaborativa.\n"
             "Licença Open Database License (ODbL).\n"
             "https://world.openfoodfacts.org",
             size=7,
             italic=True,
-            color=ft.Colors.GREY_600,
-            text_align=ft.TextAlign.CENTER,
+            color=Colors.GREY_600,
+            text_align=TextAlign.CENTER,
         )
 
     ])
@@ -43,7 +43,7 @@ def info_nutri(page):
 
         if not nome:
             resultados.controls.append(
-                ft.Text("Por favor, insira o nome do alimento.", color=ft.Colors.RED)
+                Text("Por favor, insira o nome do alimento.", color=Colors.RED)
             )
             progress_bar.visible= False
             input_alimento.value=''
@@ -64,7 +64,7 @@ def info_nutri(page):
             data = r.json()
         except Exception as err:
             resultados.controls.append(
-                ft.Text(f"Erro ao consultar a API: {err}", color=ft.Colors.RED)
+                Text(f"Erro ao consultar a API: {err}", color=Colors.RED)
             )
             progress_bar.visible= False
             input_alimento.value=''
@@ -74,7 +74,7 @@ def info_nutri(page):
         produtos = data.get("products", [])
         if not produtos:
             resultados.controls.append(
-                ft.Text("Nenhum resultado encontrado.", color=ft.Colors.RED)
+                Text("Nenhum resultado encontrado.", color=Colors.RED)
             )
             progress_bar.visible= False
             input_alimento.value=''
@@ -105,11 +105,11 @@ def info_nutri(page):
 
 
             resultados.controls.append(
-                ft.Container(opacity=0.5,
-                    content=ft.Text(item_text, size=12,selectable=True,color=ferramentas.brightness_text(page)),
-                    padding=ft.padding.all(6),
-                    bgcolor=ft.Colors.GREY,
-                    border_radius=ft.border_radius.all(8),
+                Container(opacity=0.5,
+                    content=Text(item_text, size=12,selectable=True,color=ferramentas.brightness_text(page)),
+                    padding=padding.all(6),
+                    bgcolor=Colors.GREY,
+                    border_radius=border_radius.all(8),
                 )
             )
         progress_bar.visible= False

@@ -1,5 +1,5 @@
 from pages import home
-import flet as ft
+from flet import Text, SnackBar, Colors, TextField, KeyboardType, ElevatedButton, ButtonStyle, RoundedRectangleBorder, Icons
 import platform, os
 #padding geral da ui
 def padding():

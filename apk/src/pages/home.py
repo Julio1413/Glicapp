@@ -1,4 +1,4 @@
-import flet as ft
+from flet import Page, Text, Stack, Colors, ThemeMode, Icons, Column, MainAxisAlignment, ElevatedButton, ButtonStyle, RoundedRectangleBorder, GridView, ScrollMode, Container, Row, Icon, TextAlign, Brightness
 import os
 from pages import configs, hipoe, graficos, relatorio, glicapp, info_nutri, ferramentas
 
@@ -17,47 +17,47 @@ def inicial (page):
         bright_mode = "0"
 
     if bright_mode == "0":
-        page.theme_mode = ft.ThemeMode.SYSTEM
-        if page.platform_brightness == ft.Brightness.LIGHT:
-            icon_color = ft.Colors.BLACK
+        page.theme_mode = ThemeMode.SYSTEM
+        if page.platform_brightness == Brightness.LIGHT:
+            icon_color = Colors.BLACK
         else:
-            icon_color = ft.Colors.WHITE
+            icon_color = Colors.WHITE
     elif bright_mode == "1":
-        page.theme_mode = ft.ThemeMode.DARK
-        icon_color = ft.Colors.WHITE
+        page.theme_mode = ThemeMode.DARK
+        icon_color = Colors.WHITE
     elif bright_mode == "2":
-        page.theme_mode = ft.ThemeMode.LIGHT
-        icon_color = ft.Colors.BLACK
+        page.theme_mode = ThemeMode.LIGHT
+        icon_color = Colors.BLACK
 
     page.update()
     
     def botoes_g(texto,icon,funcao):
-        return ft.ElevatedButton(
+        return ElevatedButton(
         on_click=funcao,
         width=250, height=250,
-        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=20)),
-        content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Icon(name=icon, size=100, color=icon_color),
+        style=ButtonStyle(shape=RoundedRectangleBorder(radius=20)),
+        content=Column(alignment=MainAxisAlignment.CENTER, controls=[
+            Row(alignment=MainAxisAlignment.CENTER, controls=[
+                Icon(name=icon, size=100, color=icon_color),
                 ]),
-            ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(texto, size=12, text_align=ft.TextAlign.CENTER)
+            Row(alignment=MainAxisAlignment.CENTER, controls=[
+                Text(texto, size=12, text_align=TextAlign.CENTER)
                 ]),
         ])
         )
     
     menu = [
-        botoes_g("Controle do diabetes",ft.Icons.MEDICAL_INFORMATION_ROUNDED,lambda _:glicapp.glicapp(page)),
-        botoes_g('Histórico de extremos',ft.Icons.LOCAL_FIRE_DEPARTMENT,lambda _:hipoe.hipoe(page)),
-        botoes_g('Gráficos de glicemia',ft.Icons.INSIGHTS,lambda _:graficos.graficos(page)),
-        botoes_g('Relatório de glicemia',ft.Icons.DESCRIPTION_ROUNDED,lambda _:relatorio.relatorio(page)),
-        botoes_g('Buscar alimentos',ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,lambda _:info_nutri.info_nutri(page)),
+        botoes_g("Controle do diabetes",Icons.MEDICAL_INFORMATION_ROUNDED,lambda _:glicapp.glicapp(page)),
+        botoes_g('Histórico de extremos',Icons.LOCAL_FIRE_DEPARTMENT,lambda _:hipoe.hipoe(page)),
+        botoes_g('Gráficos de glicemia',Icons.INSIGHTS,lambda _:graficos.graficos(page)),
+        botoes_g('Relatório de glicemia',Icons.DESCRIPTION_ROUNDED,lambda _:relatorio.relatorio(page)),
+        botoes_g('Buscar alimentos',Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,lambda _:info_nutri.info_nutri(page)),
     ]
-    page.add(ft.Stack([
-        ft.Column(scroll=ft.ScrollMode.HIDDEN, alignment=ft.MainAxisAlignment.START, width=page.width, controls=[
-            ft.Container(expand=True, margin=15, content=ft.Column(controls=[
-                ft.Text("\n", size=27),
-                ft.GridView(
+    page.add(Stack([
+        Column(scroll=ScrollMode.HIDDEN, alignment=MainAxisAlignment.START, width=page.width, controls=[
+            Container(expand=True, margin=15, content=Column(controls=[
+                Text("\n", size=27),
+                GridView(
                     expand=True,
                     runs_count=7,
                     max_extent=250,
@@ -68,7 +68,7 @@ def inicial (page):
                 )
             ]))
         ]),
-        ferramentas.header(titulo="Glicapp", icone=ft.Icons.HOME_ROUNDED, page=page, destino=configs.configs,icone_btn=ft.Icons.SETTINGS_ROUNDED)
+        ferramentas.header(titulo="Glicapp", icone=Icons.HOME_ROUNDED, page=page, destino=configs.configs,icone_btn=Icons.SETTINGS_ROUNDED)
 
     ], expand=True))
 

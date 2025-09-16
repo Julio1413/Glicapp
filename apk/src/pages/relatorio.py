@@ -1,4 +1,4 @@
-import flet as ft
+from flet import Page, Text, SnackBar, Colors, ThemeMode, Icons, Column, Row, TextField, ElevatedButton, KeyboardType, FontWeight, MainAxisAlignment, IconButton, AlertDialog, Container, Divider, Dropdown, dropdown, TextStyle, margin, padding, border_radius, ElevatedButton, ButtonStyle, RoundedRectangleBorder, TextButton,Icon, Stack, CupertinoActionSheet, CupertinoActionSheetAction, CupertinoBottomSheet, TextAlign
 import datetime as dt
 import os, segno,requests
 from pages import home, ferramentas
@@ -175,34 +175,34 @@ def relatorio(page):
                 #qr code
                 qr = segno.make_qr(link)
                 qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
-                page.open(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
+                page.open(SnackBar(Text("PDF gerado com sucesso!"), bgcolor=Colors.GREEN, open=True))
                 def copy_link(e):
                     page.set_clipboard(link)
-                    page.open(ft.SnackBar(ft.Text('Texto copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
+                    page.open(SnackBar(Text('Texto copiado para área de transferência!'),open=True,bgcolor=Colors.GREEN))
                     page.update()    
                 #alert dialog
                 dialogo = ferramentas.dialog(
                     page=page,
                     titulo='Relatório',
-                    icone_d=ft.Icons.PICTURE_AS_PDF_ROUNDED,
-                    icone_e=ft.Icons.QR_CODE_ROUNDED,
+                    icone_d=Icons.PICTURE_AS_PDF_ROUNDED,
+                    icone_e=Icons.QR_CODE_ROUNDED,
                     conteudo=[
                         
-                            ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
-                                ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
+                            Row(alignment=MainAxisAlignment.CENTER,controls=[
+                                Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
                             ]),
-                            ft.Divider(height=1),
-                            ft.ElevatedButton(width=400,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
-                            ft.ElevatedButton(width=400,text='Copiar link',icon=ft.Icons.COPY,on_click=lambda _: copy_link(e)),
+                            Divider(height=1),
+                            ElevatedButton(width=400,text='Abrir PDF',icon=Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
+                            ElevatedButton(width=400,text='Copiar link',icon=Icons.COPY,on_click=lambda _: copy_link(e)),
                     ]
                 )
                 page.open(dialogo)
                 page.update()
             else:
                 erro_api = resposta.json().get("status", "Erro desconhecido")
-                page.open(ft.SnackBar(ft.Text(f"Erro no upload: {erro_api}"), bgcolor=ft.Colors.RED, open=True))
+                page.open(SnackBar(Text(f"Erro no upload: {erro_api}"), bgcolor=Colors.RED, open=True))
         except Exception as erro:
-            page.open(ft.SnackBar(ft.Text(f"Erro ao gerar PDF: {erro}"), bgcolor=ft.Colors.RED, open=True))
+            page.open(SnackBar(Text(f"Erro ao gerar PDF: {erro}"), bgcolor=Colors.RED, open=True))
             print(erro)
 
         page.update()
@@ -229,48 +229,48 @@ def relatorio(page):
             relt.value = f'Nome: {nome_fill}\nData de nascimento: {dia_fill}/{mes_fill}/{ano_fill}\nTelefone: {tel_fill}\nE-mail: {email_fill}\n\nHistórico de glicemia:\n{historico}'
         else:
             relt.value = 'Histórico não encontrado ou excluído.'
-            page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
+            page.open(SnackBar(Text("Histórico não encontrado ou excluído."), open=True,bgcolor=Colors.RED))
         page.update()
     #submenus
         
     def copiar_texto(e):
         page.set_clipboard(relt.value)  # Copia o texto para a área de transferência
-        page.open(ft.SnackBar(ft.Text("Texto copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
+        page.open(SnackBar(Text("Texto copiado para área de transferência!"), open=True,bgcolor=Colors.GREEN))
         toggle_sheet(e)
         page.update()
 
-    page.add(ferramentas.header(titulo='Relatório de glicemia',icone=ft.Icons.DESCRIPTION_ROUNDED,page=page))
+    page.add(ferramentas.header(titulo='Relatório de glicemia',icone=Icons.DESCRIPTION_ROUNDED,page=page))
     
     #elementos da página
     
-    relt = ft.TextField(multiline=True,read_only=True,border_color=ft.Colors.TRANSPARENT,expand=True)
+    relt = TextField(multiline=True,read_only=True,border_color=Colors.TRANSPARENT,expand=True)
     
     #elementos adicionais
     def toggle_sheet(e):
         if os.path.exists(os.path.join(pasta_global, "historico.txt")): sheet.open = not sheet.open
-        else: page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
+        else: page.open(SnackBar(Text("Histórico não encontrado ou excluído."), open=True,bgcolor=Colors.RED))
         page.update()
         
 
         
         
-    sheet = ft.CupertinoBottomSheet(
-        ft.CupertinoActionSheet(
-            title=ft.Text("Ferramentas para os relatórios",size=15),
-            cancel=ft.CupertinoActionSheetAction(
-                content=ft.Text("Cancelar"), on_click=toggle_sheet
+    sheet = CupertinoBottomSheet(
+        CupertinoActionSheet(
+            title=Text("Ferramentas para os relatórios",size=15),
+            cancel=CupertinoActionSheetAction(
+                content=Text("Cancelar"), on_click=toggle_sheet
             ),
             actions=[
-                ft.CupertinoActionSheetAction(
-                    content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
-                                   [ft.Icon(name=ft.Icons.COPY_ROUNDED),
-                                    ft.Text("Copiar Histórico", text_align=ft.TextAlign.CENTER, expand=True)]),
+                CupertinoActionSheetAction(
+                    content=Row(alignment=MainAxisAlignment.START,controls=
+                                   [Icon(name=Icons.COPY_ROUNDED),
+                                    Text("Copiar Histórico", text_align=TextAlign.CENTER, expand=True)]),
                     on_click=lambda e: copiar_texto(e),
                 ),
-                ft.CupertinoActionSheetAction(
-                    content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
-                                   [ft.Icon(name=ft.Icons.PICTURE_AS_PDF_ROUNDED),
-                                    ft.Text("Gerar PDF com relatório", text_align=ft.TextAlign.CENTER, expand=True)]),
+                CupertinoActionSheetAction(
+                    content=Row(alignment=MainAxisAlignment.START,controls=
+                                   [Icon(name=Icons.PICTURE_AS_PDF_ROUNDED),
+                                    Text("Gerar PDF com relatório", text_align=TextAlign.CENTER, expand=True)]),
                     on_click=salvar_pdf,
                 ),
                 
@@ -284,11 +284,11 @@ def relatorio(page):
     
     # Adicionando o elementos à página
     page.add(ferramentas.container(page=page,controles=[
-        ft.Stack([relt,
-        ft.Column(controls=[
-            ft.Row(alignment=ft.MainAxisAlignment.END,controls=[
-            ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-            ])],alignment=ft.MainAxisAlignment.END
+        Stack([relt,
+        Column(controls=[
+            Row(alignment=MainAxisAlignment.END,controls=[
+            IconButton(icon=Icons.BUILD_ROUNDED,on_click=toggle_sheet)
+            ])],alignment=MainAxisAlignment.END
                 )])
     ]))
 

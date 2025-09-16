@@ -1,4 +1,4 @@
-import flet as ft
+from flet import Page, Text, SnackBar, Colors, ThemeMode, app
 import os
 from pages import ferramentas,home,login_page
 
@@ -7,18 +7,18 @@ pasta_global = ferramentas.pasta_global()
 #paginas de boas vindas
 def bem_vindo_glicapp(page):
     home.inicial(page)
-    snack = ft.SnackBar(content=ft.Text('Bem vindo(a) ao Glicapp!'),bgcolor=ft.Colors.GREEN,open=True)
+    snack = SnackBar(content=Text('Bem vindo(a) ao Glicapp!'),bgcolor=Colors.GREEN,open=True)
     page.open(snack)
     page.update()
 
-def main (page= ft.Page):
+def main (page= Page):
     page.title = "Glicapp"
-    page.theme_mode = ft.ThemeMode.SYSTEM
+    page.theme_mode = ThemeMode.SYSTEM
     page.window.maximizable = True
     page.window.resizable = True
     page.scroll = 'none'
     arquivos = ['nome.txt', 'dia_nascimento.txt', 'mes_nascimento.txt', 'ano_nascimento.txt', 'telefone.txt', 'email.txt']
-    page.add(ft.Text(f'\n'))
+    page.add(Text(f'\n'))
 
 
     # Verifica se o arquivo de cor da página existe,sudo se não existir, cria com
@@ -27,10 +27,10 @@ def main (page= ft.Page):
     if os.path.exists(arquivo_cor):
         with open(arquivo_cor, "r") as file:
             cor_pagina = file.read().strip()
-            page.bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.LIGHT_BLUE)  # Se a cor for inválida, usa preto como fallback
+            page.bgcolor = getattr(Colors, cor_pagina, Colors.LIGHT_BLUE)  # Se a cor for inválida, usa preto como fallback
     else:
-        cor_pagina = "LIGHT_BLUE"  # Apenas o nome da cor, sem "ft.Colors."
-        page.bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
+        cor_pagina = "LIGHT_BLUE"  # Apenas o nome da cor, sem "Colors."
+        page.bgcolor = getattr(Colors, cor_pagina, Colors.BLACK)
         with open(arquivo_cor, "w") as file:
             file.write(cor_pagina)  # Salva só o nome da cor
     # Verifica se todos os arquivos existem no diretório especificado
@@ -45,4 +45,4 @@ def main (page= ft.Page):
     else:
         bem_vindo_glicapp(page)
 
-ft.app(target=main,assets_dir='assets')
+app(target=main,assets_dir='assets')
