@@ -1,4 +1,4 @@
-# Glicapp
+# Glicapp👀️😊
 
 Aplicativo para Controle do Diabetes Baseado na Contagem de Carboidratos
 
@@ -75,6 +75,7 @@ O Glicapp utiliza a API USDA FoodData Central para obter dados nutricionais deta
 - **Repositório**: [Adicionar link do repositório aqui]
 - **Contato**: [Adicionar e-mail ou canal de contato]
 - **Referências**:
+
   - [USDA FoodData Central](https://fdc.nal.usda.gov/)
   - [Flet Framework](https://flet.dev/)
   - [ReportLab](https://www.reportlab.com/)
