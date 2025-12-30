@@ -17,7 +17,7 @@ def main (page= Page):
     page.window.maximizable = True
     page.window.resizable = True
     page.scroll = 'none'
-    arquivos = ['nome.txt', 'dia_nascimento.txt', 'mes_nascimento.txt', 'ano_nascimento.txt', 'telefone.txt', 'email.txt']
+    arquivos = ['nome.txt', 'dia_nascimento.t40xt', 'mes_nascimento.txt', 'ano_nascimento.txt', 'telefone.txt', 'email.txt']
     page.add(Text(f'\n'))
 
 
