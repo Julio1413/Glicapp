@@ -12,15 +12,12 @@ def graficos(page):
             )
     def read_and_process_file():
         rates = []
-        file_path = os.path.join(pasta_global, "base_historico.txt")
-        
-        if os.path.exists(file_path):
-            with open(file_path, 'r') as file:
-                for line in file:
-                    try:
-                        rates.append(int(line.strip()))
-                    except ValueError:
-                        pass
+        if ferramentas.arquivo_existe("base_historico.txt"):
+            for line in ferramentas.ler_arquivo("base_historico.txt", "").splitlines():
+                try:
+                    rates.append(int(line.strip()))
+                except ValueError:
+                    pass
         return rates
 
     def load_chart(e):

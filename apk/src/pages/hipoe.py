@@ -5,11 +5,11 @@ from pages import ferramentas
 def hipoe(page):
     pasta_global = ferramentas.pasta_global()
     page.clean()
-    arquivo_historico = os.path.join(pasta_global, "historico_hipoe.txt")
+    arquivo_historico = ferramentas.caminho_arquivo("historico_hipoe.txt")
     def excluir_historico_hipoe(_):
         def confirmar_exclusao_hipoe(_):
-            if os.path.exists(arquivo_historico):
-                os.remove(arquivo_historico)
+            if ferramentas.arquivo_existe("historico_hipoe.txt"):
+                ferramentas.deletar_arquivo("historico_hipoe.txt")
             page.show_dialog(ft.SnackBar(content=ft.Text("Histórico excluído com sucesso!"),bgcolor=ft.Colors.GREEN))
             hipoe_texto.value = ''
             dialogo.open = False
@@ -28,8 +28,10 @@ def hipoe(page):
                                     ft.Text("Tem certeza que deseja excluir o histórico?",size=15,weight=ft.FontWeight.BOLD),
             ]
         )
-        if os.path.exists(os.path.join(pasta_global,'historico_hipoe.txt')):page.show_dialog(dialogo)
-        else: page.show_dialog(ft.SnackBar(content=ft.Text("Hostórico não encontrado ou excluído!"),bgcolor=ft.Colors.RED))
+        if ferramentas.arquivo_existe("historico_hipoe.txt"):
+            page.show_dialog(dialogo)
+        else:
+            page.show_dialog(ft.SnackBar(content=ft.Text("Histórico não encontrado ou excluído!"),bgcolor=ft.Colors.RED))
         page.update()
 
 
@@ -39,19 +41,14 @@ def hipoe(page):
         observacao = obs.value.strip()
         if taxa or observacao:  # Apenas salva se houver dados
             registro = f"{data}Taxa: {taxa}, Observação: {observacao}\n \n"
-            with open(arquivo_historico, "a", encoding="utf-8") as file:
-                file.write(registro)
+            ferramentas.criar_arquivo("historico_hipoe.txt", registro, metodo='a')
             hipoe_texto.value += registro
             taxa_hipoe.value = ""
             obs.value = ""
             page.update()
 
     def carregar_historico():
-        if os.path.exists(arquivo_historico):
-            with open(arquivo_historico, "r", encoding="utf-8") as file:
-                hipoe_texto.value = file.read()
-        else:
-            hipoe_texto.value = " "
+        hipoe_texto.value = ferramentas.ler_arquivo("historico_hipoe.txt", " ")
     #header da pagina
     page.add(ferramentas.header(titulo='Extremos de glicemia',icone=ft.Icons.LOCAL_FIRE_DEPARTMENT,page=page))
 

@@ -47,18 +47,12 @@ def login_page_1(page):
                 if not re.fullmatch(r"[A-Za-zÀ-ÿ\s]{2,}", nome) or not re.fullmatch(r"[^@]+@[^@]+\.[^@]+", email) or telefone_formatado is None:
                     page.add(ft.SnackBar(ft.Text("Preencha todos os dados corretamente!"), open=True, bgcolor=ft.Colors.RED))
                 else:
-                    with open(os.path.join(pasta_global, "nome.txt"), "w") as f:
-                        f.write(nome)
-                    with open(os.path.join(pasta_global, "telefone.txt"), "w") as f:
-                        f.write(telefone_formatado)  # <- Aqui usamos o número formatado!
-                    with open(os.path.join(pasta_global, "email.txt"), "w") as f:
-                        f.write(email)
-                    with open(os.path.join(pasta_global, "dia_nascimento.txt"), "w") as f:
-                        f.write(dia_n.value)
-                    with open(os.path.join(pasta_global, "mes_nascimento.txt"), "w") as f:
-                        f.write(mes_n.value)
-                    with open(os.path.join(pasta_global, "ano_nascimento.txt"), "w") as f:
-                        f.write(ano_n.value)
+                    ferramentas.criar_arquivo("nome.txt", nome)
+                    ferramentas.criar_arquivo("telefone.txt", telefone_formatado)
+                    ferramentas.criar_arquivo("email.txt", email)
+                    ferramentas.criar_arquivo("dia_nascimento.txt", dia_n.value)
+                    ferramentas.criar_arquivo("mes_nascimento.txt", mes_n.value)
+                    ferramentas.criar_arquivo("ano_nascimento.txt", ano_n.value)
 
                     home.inicial(page)
                     page.add(ft.SnackBar(ft.Text("Bem-vindo(a) ao Glicapp!"), open=True, bgcolor=ft.Colors.GREEN))

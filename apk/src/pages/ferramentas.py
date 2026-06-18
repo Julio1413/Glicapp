@@ -1,12 +1,27 @@
 from pages import home
 import flet as ft, os, platform
-#padding geral da ui
+# padding geral da ui
 
 _Pasta_Global = None
+
+def pasta_global():
+    return _Pasta_Global
+
+
+def set_pasta_global(pasta):
+    global _Pasta_Global
+    _Pasta_Global = pasta
+    if pasta:
+        os.makedirs(pasta, exist_ok=True)
+
+
+def caminho_arquivo(nome: str):
+    return os.path.join(_Pasta_Global, nome) if _Pasta_Global else None
+
+
 def padding():
     return 17
-import flet as ft
-#cor para janela
+# cor para janela
 def brightness(page):
     if page.theme_mode == ft.ThemeMode.LIGHT:
         container_color = ft.Colors.WHITE
@@ -24,22 +39,33 @@ def brightness_text(page):
     page.update()
     return text_color
 
-#pasta global
-def pasta_global():
-    sistema = platform.system()
+#Operações com arquivos
 
-    if sistema == "Windows":
-        pasta_global = r'C:\CubePy\Glicapp'
-        os.makedirs(pasta_global, exist_ok=True)
-    elif "ANDROID_BOOTLOGO" in os.environ or (sistema == "Linux" and "arm" in platform.uname().machine):
-        pasta_global = os.getenv("FLET_APP_STORAGE_DATA")  # Pasta de dados do app no Android
-    elif sistema == "Linux":
-        pasta_global = os.path.expanduser("~/Cubepy/glicapp")  # Diretório oculto no home do usuário
-        os.makedirs(pasta_global, exist_ok=True)
-    else:
-        pasta_global = r'C:\CubePy\Glicapp'  # Valor padrão caso o sistema não seja identificado
-        os.makedirs(pasta_global, exist_ok=True)
-    return pasta_global
+def criar_arquivo(nome:str,conteudo:str,metodo='w'):
+    if _Pasta_Global: #local
+        with open(os.path.join(_Pasta_Global,nome), metodo, encoding="utf-8") as f:
+            f.write(conteudo)
+
+        
+def ler_arquivo(nome: str, default=None):
+    if _Pasta_Global:
+        caminho = os.path.join(_Pasta_Global, nome)
+        if os.path.exists(caminho):
+            with open(caminho, "r", encoding="utf-8") as f:
+                return f.read()
+    return default
+
+def deletar_arquivo(nome:str):
+    if _Pasta_Global:
+        if os.path.exists(os.path.join(_Pasta_Global,nome)):
+            os.remove(os.path.join(_Pasta_Global,nome))
+        
+def arquivo_existe(nome: str):
+    if _Pasta_Global:
+        return os.path.exists(os.path.join(_Pasta_Global, nome))
+    return False
+
+
 
 #ferramentas de interface (header e container)
 def header( 

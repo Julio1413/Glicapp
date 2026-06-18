@@ -2,51 +2,67 @@ import flet as ft
 import os
 import datetime as dt
 from pages import home ,ferramentas
+import json
 
 
 
-def glicapp(page):
+def glicapp(page, insulina_calculada=None):
     page.clean()        
     pasta_global = ferramentas.pasta_global()
     #ler informações de login
-    with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
-                nome_variavel = file.read()
+    nome_variavel = ferramentas.ler_arquivo("nome.txt") or ""
+
+    if ferramentas.arquivo_existe("historico.json"):
+        historico_variavel = json.loads(ferramentas.ler_arquivo("historico.json")) 
+    else:
+        historico_variavel = []
+        ferramentas.criar_arquivo("historico.json", json.dumps(historico_variavel, indent=4), metodo='w')
+
     
     #container da ui superior
     page.add(ferramentas.header(titulo="Controle do diabetes",icone=ft.Icons.BLOODTYPE_ROUNDED,page=page))
     
-    # Caminho do arquivo de histórico
-    arquivo_historico = os.path.join(pasta_global, "historico.txt")
-    # Verifica se o arquivo de histórico existe
-    if os.path.exists(arquivo_historico):
-        with open(arquivo_historico, "r") as file:
-            historico_variavel = file.read()
-    else:
-        historico_variavel = ""
-
     
     # Campo de histórico (defina antes de usá-lo em outras funções)
-    historico_tela = ft.TextField(label="Histórico",
-        value=historico_variavel,
-        border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK),
-        read_only=True,
-        multiline=True,
-        expand=True,
-        border_radius=20
+    historico_tela = ft.Container(
+        bgcolor=ft.Colors.with_opacity(0.3, ft.Colors.GREY_100),
+        border_radius=20,
+        padding=10,
+        expand=True,width=page.width,
+        content=ft.Column(controls=[])
     )
-    
+
+    for registro in historico_variavel:
+        historico_tela.content.controls.append(
+            ft.Container(
+                bgcolor=ft.Colors.with_opacity(0.3, ft.Colors.GREY_100),
+                border_radius=10,
+                margin=ft.Margin.only(bottom=10),
+                padding=ft.Padding.all(10),
+                content=ft.Column(
+                    controls=[
+                        ft.Text(f"{registro['data'].strip()}"),
+                        ft.Text(f"Taxa: {registro['taxa']} mg/dL"),
+                        ft.Text(f"Carboidratos: {registro['carboidratos']} g"),
+                        ft.Text(f"Insulina calculada: {registro['insulina calculada']} U"),
+                        ft.Text(f"Observação: {registro['observação']}"),
+                    ]
+                )
+            )
+        )
+        
     
     # Função para carregar os valores de RIC, FSI e META, caso existam
     def carregar_RIC_FSI_META():
-        if os.path.exists(os.path.join(pasta_global, "RIC.txt")):
-            with open(os.path.join(pasta_global, "RIC.txt"), "r") as file:
-                ric.value = file.read()
-        if os.path.exists(os.path.join(pasta_global, "FSI.txt")):
-            with open(os.path.join(pasta_global, "FSI.txt"), "r") as file:
-                fsi.value = file.read()
-        if os.path.exists(os.path.join(pasta_global, "META.txt")):
-            with open(os.path.join(pasta_global, "META.txt"), "r") as file:
-                meta.value = file.read()
+        valor = ferramentas.ler_arquivo("RIC.txt")
+        if valor is not None:
+            ric.value = valor
+        valor = ferramentas.ler_arquivo("FSI.txt")
+        if valor is not None:
+            fsi.value = valor
+        valor = ferramentas.ler_arquivo("META.txt")
+        if valor is not None:
+            meta.value = valor
 
     # Função de cálculo
     def calculo(e):
@@ -54,12 +70,9 @@ def glicapp(page):
         nonlocal historico_variavel  # Permite modificar a variável no escopo da função externa
 
         # Salvar os valores dos campos de entrada
-        with open(os.path.join(pasta_global, "RIC.txt"), "w") as file:
-            file.write(ric.value)
-        with open(os.path.join(pasta_global, "FSI.txt"), "w") as file:
-            file.write(fsi.value)
-        with open(os.path.join(pasta_global, "META.txt"), "w") as file:
-            file.write(meta.value)
+        ferramentas.criar_arquivo("RIC.txt", ric.value)
+        ferramentas.criar_arquivo("FSI.txt", fsi.value)
+        ferramentas.criar_arquivo("META.txt", meta.value)
         page.update()
 
         try:
@@ -76,34 +89,31 @@ def glicapp(page):
             else:
                 insu = carb1 / ric1
 
+
             # Atualizar o resultado
-            result.value = f"{insu:.1f}"  # Exibe o valor calculado com uma casa decimal
-            if obs.value:
-                novo_registro = f"{nome_variavel}:\n{data}Taxa: {taxa1:.0f} | Carboidratos: {carb1:.0f}\nObservação: {obs.value}\n----------\n"
-            else:
-                novo_registro = f"{nome_variavel}:\n{data}Taxa: {taxa1:.0f} | Carboidratos: {carb1:.0f}\n----------\n"
-            historico_variavel += novo_registro
+            novo_registro = {
+                "data": data,
+                "taxa": taxa1,
+                "carboidratos": carb1,
+                "insulina calculada": f"{insu:.1f}",
+                "observação": obs.value.strip() if obs.value.strip() else "Nenhuma observação."
+            }
+            historico_variavel.append(novo_registro)
 
 
             # Salvar no arquivo de histórico
-            with open(arquivo_historico, "a") as file:
-                file.write(novo_registro)
+            ferramentas.criar_arquivo("historico.json", json.dumps(historico_variavel,indent=4), metodo='w')
 
             # Salvar a data e a taxa em um arquivo separado para o banco de dados
-           
-            with open(os.path.join(pasta_global, "base_historico.txt"), "a") as file:
-                file.write(f"{int(taxa1)}\n")
+            ferramentas.criar_arquivo("base_historico.txt", f"{int(taxa1)}\n", metodo='a')
             
         except ValueError:
             result.value = "Erro: Valores inválidos"
             return
 
-        taxa.value = ''
-        carb.value = ''
-        obs.value = ''
         
-        # Atualizar o histórico na tela
-        historico_tela.value = historico_variavel
+        
+        glicapp(page, insulina_calculada=f"{insu:.1f}")  # Atualiza a página para refletir as mudanças
         page.update()  # Atualiza a interface da página
 
     # Função para excluir o histórico
@@ -113,14 +123,12 @@ def glicapp(page):
     def confirmar_exclusao(_):
         def excluir_historico(e):
             # Excluir o arquivo de histórico e limpar o conteúdo na interface
-            if os.path.exists(arquivo_historico):
-                os.remove(arquivo_historico)
-                os.remove(os.path.join(pasta_global, "base_historico.txt"))
-            global historico_variavel
-            historico_variavel = ""
-            historico_tela.value = historico_variavel
+            if ferramentas.arquivo_existe("historico.txt"):
+                ferramentas.deletar_arquivo("historico.txt")
+                ferramentas.deletar_arquivo("base_historico.txt")
             page.show_dialog(ft.SnackBar(ft.Text("Histórico excluído com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
             dialogo.open = False
+            glicapp(page)
             page.update()
 
         # Configuração do pop-up
@@ -147,7 +155,7 @@ def glicapp(page):
     fsi = ft.TextField(label="FSI", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
     ric = ft.TextField(label="RIC", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
     meta = ft.TextField(label="Meta", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
-    result = ft.TextField(label="Unidades de insulina", value="", height=50,width=165,expand=True, read_only=True,border_radius=20)
+    result = ft.TextField(label="Unidades de insulina", value=insulina_calculada, height=50,width=165,expand=True, read_only=True,border_radius=20)
     obs = ft.TextField(label="Observações", value="", height=65,multiline=True, keyboard_type=ft.KeyboardType.TEXT,text_size=15, width=page.width,border_radius=20)
 
     # Carregar os valores salvos para RIC, FSI e META
@@ -163,7 +171,7 @@ def glicapp(page):
 
     #canivete suiço
     def toggle_sheet(e):
-        if os.path.exists(os.path.join(pasta_global, "historico.txt")): sheet.open = not sheet.open
+        if ferramentas.arquivo_existe("historico.txt"): sheet.open = not sheet.open
         else: page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído!"), open=True,bgcolor=ft.Colors.RED))
         page.update()
     def copiar_texto(e):

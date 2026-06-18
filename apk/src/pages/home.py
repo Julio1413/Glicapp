@@ -8,13 +8,9 @@ def inicial (page):
     page.route = "/"
     pasta_global = ferramentas.pasta_global()
     page.floating_action_button = None
-    if os.path.exists(os.path.join(pasta_global, "bright_mode.txt")):
-        with open(os.path.join(pasta_global, "bright_mode.txt"), "r") as file:
-            bright_mode = file.read().strip()
-    else:
-        with open(os.path.join(pasta_global, "bright_mode.txt"), "w") as file:
-            file.write("0")
-        bright_mode = "0"
+    bright_mode = ferramentas.ler_arquivo("bright_mode.txt", "0").strip()
+    if not ferramentas.arquivo_existe("bright_mode.txt"):
+        ferramentas.criar_arquivo("bright_mode.txt", "0")
 
     if bright_mode == "0":
         page.theme_mode = ft.ThemeMode.SYSTEM

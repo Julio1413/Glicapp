@@ -23,12 +23,9 @@ def configs(page):
         email_fill = ft.TextField(label='E-mail', keyboard_type=ft.KeyboardType.EMAIL, color=ft.Colors.BLACK,border_radius=20)
 
         # Lê os dados salvos
-        with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
-            nome_fill.value = file.read()
-        with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
-            tel_fill.value = file.read()
-        with open(os.path.join(pasta_global, "email.txt"), "r") as file:
-            email_fill.value = file.read()
+        nome_fill.value = ferramentas.ler_arquivo("nome.txt", "")
+        tel_fill.value = ferramentas.ler_arquivo("telefone.txt", "")
+        email_fill.value = ferramentas.ler_arquivo("email.txt", "")
 
         # Função de salvar dados editados
         def salvar_dados(_):
@@ -43,12 +40,9 @@ def configs(page):
             elif not re.fullmatch(r"[A-Za-zÀ-ÿ\s]{2,}", nome) or not re.fullmatch(r"[^@]+@[^@]+\.[^@]+", email) or telefone_formatado is None:
                 page.show_dialog(ft.SnackBar(content=ft.Text("Preencha todos os dados corretamente!"), open=True, bgcolor=ft.Colors.RED))
             else:
-                with open(os.path.join(pasta_global, "nome.txt"), "w") as file:
-                    file.write(nome)
-                with open(os.path.join(pasta_global, "telefone.txt"), "w") as file:
-                    file.write(telefone_formatado)
-                with open(os.path.join(pasta_global, "email.txt"), "w") as file:
-                    file.write(email)
+                ferramentas.criar_arquivo("nome.txt", nome)
+                ferramentas.criar_arquivo("telefone.txt", telefone_formatado)
+                ferramentas.criar_arquivo("email.txt", email)
                 dlg.open = False
                 page.show_dialog(ft.SnackBar(content=ft.Text(f"{nome}, seus dados foram salvos com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
             page.update()
@@ -89,8 +83,7 @@ def configs(page):
         #função da mudança das cores
         def cordefundo (_,cor_pagina):  # Apenas o nome da cor, sem "Colors."
             page.bgcolor = getattr(ft.Colors,cor_pagina, ft.Colors.BLACK)
-            with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
-                file.write(cor_pagina)  # Salva só o nome da cor
+            ferramentas.criar_arquivo("page_bgcolor.txt", cor_pagina)
             dlg.open = False
             page.show_dialog(ft.SnackBar(content=ft.Text(f"A cor de fundo foi alterada com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
@@ -154,8 +147,7 @@ def configs(page):
         elif selected_index == 2:
             page.theme_mode = ft.ThemeMode.LIGHT
             page.brightness = ft.Brightness.LIGHT
-        with open(os.path.join(pasta_global, "bright_mode.txt"), "w") as file:
-            file.write(str(selected_index))
+        ferramentas.criar_arquivo("bright_mode.txt", str(selected_index))
         page.update()
 
     bright_options = ft.CupertinoSlidingSegmentedButton(
@@ -168,8 +160,7 @@ def configs(page):
             ft.Text("Claro"),
         ],
     )
-    with open(os.path.join(pasta_global, "bright_mode.txt"), "r") as file:
-        bright_options.selected_index = int(file.read())
+    bright_options.selected_index = int(ferramentas.ler_arquivo("bright_mode.txt", "0"))
         
     def abrir_termos():
         page.launch_url("https://sites.google.com/view/cubepy/nossos-apps/glicapp/termos-de-uso-e-pol%C3%ADtica-de-privacidade-glicapp")

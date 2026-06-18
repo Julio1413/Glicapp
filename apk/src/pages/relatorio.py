@@ -21,27 +21,22 @@ def relatorio(page):
         try:
             rates = []
             # Leitura de dados
-            with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
-                nome = file.read().strip()
-            with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
-                telefone = file.read().strip()
-            with open(os.path.join(pasta_global, "email.txt"), "r") as file:
-                email = file.read().strip()
-            with open(os.path.join(pasta_global, "dia_nascimento.txt"), "r") as file:
-                dia = file.read().strip()
-            with open(os.path.join(pasta_global, "mes_nascimento.txt"), "r") as file:
-                mes = file.read().strip()
-            with open(os.path.join(pasta_global, "ano_nascimento.txt"), "r") as file:
-                ano = file.read().strip()
-            with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
-                historico = file.read().strip()
-            with open(os.path.join(pasta_global, "base_historico.txt"), "r") as file:
-                for line in file:
+            nome = ferramentas.ler_arquivo("nome.txt", "").strip()
+            telefone = ferramentas.ler_arquivo("telefone.txt", "").strip()
+            email = ferramentas.ler_arquivo("email.txt", "").strip()
+            dia = ferramentas.ler_arquivo("dia_nascimento.txt", "").strip()
+            mes = ferramentas.ler_arquivo("mes_nascimento.txt", "").strip()
+            ano = ferramentas.ler_arquivo("ano_nascimento.txt", "").strip()
+            historico = ferramentas.ler_arquivo("historico.txt", "").strip()
+            for line in ferramentas.ler_arquivo("base_historico.txt", "").splitlines():
+                try:
                     rates.append(int(line.strip()))
+                except ValueError:
+                    pass
                     
             #gerar pdf
             data_nasc = f"{dia}/{mes}/{ano}"
-            caminho_pdf = os.path.join(pasta_global, "relatorio_glicemia.pdf")
+            caminho_pdf = ferramentas.caminho_arquivo("relatorio_glicemia.pdf")
 
             # =======================
             # Estilos
@@ -147,9 +142,8 @@ def relatorio(page):
                 conteudo.append(Spacer(1, 10))
 
             # ----------- Nova página para Hipoglicemias -----------
-            if os.path.exists(os.path.join(pasta_global, "historico_hipoe.txt")):
-                with open(os.path.join(pasta_global, "historico_hipoe.txt"), "r") as file:
-                    historico_hipoe = file.read().strip()
+            if ferramentas.arquivo_existe("historico_hipoe.txt"):
+                historico_hipoe = ferramentas.ler_arquivo("historico_hipoe.txt", "").strip()
                 conteudo.append(NextPageTemplate('paginas_colunas'))
                 conteudo.append(PageBreak())
                 conteudo.append(Paragraph("Histórico de Hipoglicemias e Hiperglicemias:", titulo_secao_style))
@@ -173,7 +167,7 @@ def relatorio(page):
                 link = resposta.json()["data"]["downloadPage"]
                 #qr code
                 qr = segno.make_qr(link)
-                qr.save(os.path.join(pasta_global, "qrcode_relatorio.png"),scale=20)
+                qr.save(ferramentas.caminho_arquivo("qrcode_relatorio.png"), scale=20)
                 page.show_dialog(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
                 def copy_link(e):
                     page.set_clipboard(link)
@@ -188,7 +182,7 @@ def relatorio(page):
                     conteudo=[
                         
                             ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
-                                ft.Image(src=os.path.join(pasta_global, "qrcode_relatorio.png"),width=150,height=150),
+                                                ft.Image(src=ferramentas.caminho_arquivo("qrcode_relatorio.png"), width=150, height=150),
                             ]),
                             ft.Divider(height=1),
                             ft.ElevatedButton(width=400,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
@@ -207,23 +201,16 @@ def relatorio(page):
         page.update()
 
     def carregar_relatorio():
-        with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
-                    nome_fill = file.read()
-        with open(os.path.join(pasta_global, "telefone.txt"), "r") as file:
-                    tel_fill = file.read()
-        with open(os.path.join(pasta_global, "email.txt"), "r") as file:
-                    email_fill = file.read()
-        with open(os.path.join(pasta_global, "dia_nascimento.txt"), "r") as file:
-                    dia_fill = file.read()
-        with open(os.path.join(pasta_global, "mes_nascimento.txt"), "r") as file:
-                    mes_fill = file.read()
-        with open(os.path.join(pasta_global, "ano_nascimento.txt"), "r") as file:
-                    ano_fill = file.read()
+        nome_fill = ferramentas.ler_arquivo("nome.txt", "")
+        tel_fill = ferramentas.ler_arquivo("telefone.txt", "")
+        email_fill = ferramentas.ler_arquivo("email.txt", "")
+        dia_fill = ferramentas.ler_arquivo("dia_nascimento.txt", "")
+        mes_fill = ferramentas.ler_arquivo("mes_nascimento.txt", "")
+        ano_fill = ferramentas.ler_arquivo("ano_nascimento.txt", "")
                     
         #confere se o histórico existe e processa a informação
-        if os.path.exists(os.path.join(pasta_global, "historico.txt")):
-            with open(os.path.join(pasta_global, "historico.txt"), "r") as file:
-                        historico = file.read()
+        if ferramentas.arquivo_existe("historico.txt"):
+            historico = ferramentas.ler_arquivo("historico.txt", "")
                     
             relt.value = f'Nome: {nome_fill}\nData de nascimento: {dia_fill}/{mes_fill}/{ano_fill}\nTelefone: {tel_fill}\nE-mail: {email_fill}\n\nHistórico de glicemia:\n{historico}'
         else:
@@ -241,7 +228,7 @@ def relatorio(page):
     
     #elementos adicionais
     def toggle_sheet(e):
-        if os.path.exists(os.path.join(pasta_global, "historico.txt")): sheet.open = not sheet.open
+        if ferramentas.arquivo_existe("historico.txt"): sheet.open = not sheet.open
         else: page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
         page.update()
         
