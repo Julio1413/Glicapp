@@ -14,8 +14,8 @@ def main(page: ft.Page):
     # Header simples e limpo
     header = ft.Container(
         bgcolor=ft.Colors.BLUE_700,
-        padding=ft.padding.all(12),
-        border_radius=ft.border_radius.all(8),
+        padding=ft.Padding.all(12),
+        border_radius=ft.BorderRadius.all(8),
         content=ft.Row(
             alignment=ft.MainAxisAlignment.CENTER,
             controls=[
@@ -31,8 +31,8 @@ def main(page: ft.Page):
     )
 
     # Inputs
-    input_alimento = ft.TextField(label="Nome do alimento", width=400, autofocus=True)
-    input_quantidade = ft.TextField(label="Quantidade (g)", width=150, value="100", keyboard_type=ft.KeyboardType.NUMBER)
+    input_alimento = ft.TextField(label="Nome do alimento", width=400, autofocus=True,border_radius=20)
+    input_quantidade = ft.TextField(label="Quantidade (g)", width=150, value="100", keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
 
     btn_pesquisar = ft.ElevatedButton(text="Pesquisar")
 
@@ -117,9 +117,9 @@ def main(page: ft.Page):
             resultados.controls.append(
                 ft.Container(
                     content=ft.Text(item_text, size=12),
-                    padding=ft.padding.all(6),
+                    padding=ft.Padding.all(6),
                     bgcolor=ft.Colors.BLUE_GREY_50,
-                    border_radius=ft.border_radius.all(8),
+                    border_radius=ft.BorderRadius.all(8),
                 )
             )
 

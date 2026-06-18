@@ -1,7 +1,8 @@
 from pages import home
-from flet import Text, SnackBar, Colors, TextField, KeyboardType, ElevatedButton, ButtonStyle, RoundedRectangleBorder, Icons
-import platform, os
+import flet as ft, os, platform
 #padding geral da ui
+
+_Pasta_Global = None
 def padding():
     return 17
 import flet as ft
@@ -49,8 +50,8 @@ def header(
             icone_btn=ft.Icons.ARROW_BACK_IOS_ROUNDED,
            ):
     return ft.Column(controls=[ft.Container(height=90,
-        content=ft.Container(alignment=ft.alignment.bottom_center,
-            padding=ft.padding.only(left=padding(), right=padding(),bottom=10),
+        content=ft.Container(alignment=ft.Alignment.BOTTOM_CENTER,
+            padding=ft.Padding.only(left=padding(), right=padding(),bottom=10),
             blur=(10,10),
             content=ft.Row(
                 controls=[
@@ -66,7 +67,7 @@ def header(
                         size=20,
                         weight=ft.FontWeight.BOLD,
                     ),
-                    ft.Icon(name=icone, color=ft.Colors.WHITE,size=30),
+                    ft.Icon(icon=icone, color=ft.Colors.WHITE,size=30),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
@@ -82,11 +83,11 @@ def container(page,
               ):
     return ft.Container(
             expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=42, top_right=42),
+            margin=ft.Margin.all(-10),
+            padding=ft.Padding.all(17),
+            border_radius=ft.BorderRadius.only(top_left=42, top_right=42),
             bgcolor=brightness(page),
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment.CENTER,
             content=ft.Column(
                 alignment=ft.MainAxisAlignment.START,
                 controls=controles
@@ -110,12 +111,12 @@ def dialog(page,
         content=ft.Container(
             blur=(10, 10),
             bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-            margin=ft.margin.only(top=6,left=4,right=4,bottom=4),
-            border_radius=ft.border_radius.all(20),
+            margin=ft.Margin.only(top=6,left=4,right=4,bottom=4),
+            border_radius=ft.BorderRadius.all(20),
             expand=True,
             height=450,
             width=400,
-            padding=ft.padding.all(6),
+            padding=ft.Padding.all(6),
             content=ft.Column(
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
@@ -123,9 +124,9 @@ def dialog(page,
                     ft.Row(
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         controls=[
-                            ft.Icon(name=icone_d),
+                            ft.Icon(icon=icone_d),
                             ft.Text(titulo, size=17, weight=ft.FontWeight.BOLD),
-                            ft.Icon(name=icone_e),
+                            ft.Icon(icon=icone_e),
                         ]
                     ), 
                     ft.Divider(height=1),

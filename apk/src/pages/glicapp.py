@@ -1,4 +1,4 @@
-from flet import Page,Text, SnackBar, Colors, ThemeMode, TextField, Icons, Container, Column, Row, MainAxisAlignment, Divider, GridView, Brightness,KeyboardType,Icon,FontWeight, ElevatedButton, CupertinoBottomSheet, CupertinoActionSheet, CupertinoActionSheetAction, TextAlign, IconButton
+import flet as ft
 import os
 import datetime as dt
 from pages import home ,ferramentas
@@ -13,7 +13,7 @@ def glicapp(page):
                 nome_variavel = file.read()
     
     #container da ui superior
-    page.add(ferramentas.header(titulo="Controle do diabetes",icone=Icons.BLOODTYPE_ROUNDED,page=page))
+    page.add(ferramentas.header(titulo="Controle do diabetes",icone=ft.Icons.BLOODTYPE_ROUNDED,page=page))
     
     # Caminho do arquivo de histórico
     arquivo_historico = os.path.join(pasta_global, "historico.txt")
@@ -26,12 +26,13 @@ def glicapp(page):
 
     
     # Campo de histórico (defina antes de usá-lo em outras funções)
-    historico_tela = TextField(label="Histórico",
+    historico_tela = ft.TextField(label="Histórico",
         value=historico_variavel,
-        border_color=Colors.with_opacity(0.0,Colors.BLACK),
+        border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK),
         read_only=True,
         multiline=True,
         expand=True,
+        border_radius=20
     )
     
     
@@ -118,77 +119,77 @@ def glicapp(page):
             global historico_variavel
             historico_variavel = ""
             historico_tela.value = historico_variavel
-            page.open(SnackBar(Text("Histórico excluído com sucesso!"), open=True,bgcolor=Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text("Histórico excluído com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
             dialogo.open = False
             page.update()
 
         # Configuração do pop-up
         dialogo=ferramentas.dialog(titulo='Excluir histórico',
-                            icone_d=Icons.DELETE,
-                            icone_e=Icons.INFO,
+                            icone_d=ft.Icons.DELETE,
+                            icone_e=ft.Icons.INFO,
                             funcao_btn=excluir_historico,
                             texto_btn='Excluir',
                             page=page,
                             conteudo=[
-                                Row(alignment=MainAxisAlignment.CENTER,controls=[
-                                        Icon(name=Icons.DELETE_FOREVER_ROUNDED,color=Colors.RED,size=130),
+                                ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
+                                        ft.Icon(name=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=130),
                                     ]),
-                                Text('Você tem certeza que deseja excluir o histórico?',size=15,weight=FontWeight.BOLD),
+                                ft.Text('Você tem certeza que deseja excluir o histórico?',size=15,weight=ft.FontWeight.BOLD),
                             ]
                             )
-        page.open(dialogo)
+        page.show_dialog(dialogo)
         page.update()
         
 
     # Campos de entrada
-    taxa = TextField(label="Taxa", value="", height=50,width=165,expand=True, keyboard_type=KeyboardType.NUMBER)
-    carb = TextField(label="Carboidratos", value="", height=50,width=165,expand=True, keyboard_type=KeyboardType.NUMBER)
-    fsi = TextField(label="FSI", value="", height=50,width=165,expand=True, keyboard_type=KeyboardType.NUMBER)
-    ric = TextField(label="RIC", value="", height=50,width=165,expand=True, keyboard_type=KeyboardType.NUMBER)
-    meta = TextField(label="Meta", value="", height=50,width=165,expand=True, keyboard_type=KeyboardType.NUMBER)
-    result = TextField(label="Unidades de insulina", value="", height=50,width=165,expand=True, read_only=True)
-    obs = TextField(label="Observações", value="", height=65,multiline=True, keyboard_type=KeyboardType.TEXT,text_size=15)
+    taxa = ft.TextField(label="Taxa", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    carb = ft.TextField(label="Carboidratos", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    fsi = ft.TextField(label="FSI", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    ric = ft.TextField(label="RIC", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    meta = ft.TextField(label="Meta", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    result = ft.TextField(label="Unidades de insulina", value="", height=50,width=165,expand=True, read_only=True,border_radius=20)
+    obs = ft.TextField(label="Observações", value="", height=65,multiline=True, keyboard_type=ft.KeyboardType.TEXT,text_size=15, width=page.width,border_radius=20)
 
     # Carregar os valores salvos para RIC, FSI e META
     carregar_RIC_FSI_META()
 
     # Layout da página
-    layout1 = Row(
-            alignment=MainAxisAlignment.SPACE_BETWEEN,
+    layout1 = ft.Row(
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             controls=[ 
-                Column(controls=[taxa, fsi, meta]), 
-                Column(controls=[carb, ric, result]), 
+                ft.Column(controls=[taxa, fsi, meta]), 
+                ft.Column(controls=[carb, ric, result]), 
     ])
 
     #canivete suiço
     def toggle_sheet(e):
         if os.path.exists(os.path.join(pasta_global, "historico.txt")): sheet.open = not sheet.open
-        else: page.open(SnackBar(Text("Histórico não encontrado ou excluído!"), open=True,bgcolor=Colors.RED))
+        else: page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído!"), open=True,bgcolor=ft.Colors.RED))
         page.update()
     def copiar_texto(e):
         page.set_clipboard(historico_tela.value)
-        page.open(SnackBar(Text("Histórico copiado para área de transferência!"), open=True,bgcolor=Colors.GREEN))
+        page.show_dialog(ft.SnackBar(ft.Text("Histórico copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
         toggle_sheet(e)
         page.update()
         
 
-    sheet = CupertinoBottomSheet(
-        CupertinoActionSheet(
-            title=Text("Ferramentas do Glicapp",size=15),
-            cancel=CupertinoActionSheetAction(
-                content=Text("Cancelar"), on_click=toggle_sheet
+    sheet = ft.CupertinoBottomSheet(
+        ft.CupertinoActionSheet(
+            title=ft.Text("Ferramentas do Glicapp",size=15),
+            cancel=ft.CupertinoActionSheetAction(
+                content=ft.Text("Cancelar"), on_click=toggle_sheet
             ),
             actions=[
-                CupertinoActionSheetAction(
-                    content=Row(alignment=MainAxisAlignment.START,controls=
-                                   [Icon(name=Icons.DELETE),
-                                    Text("Apagar histórico", text_align=TextAlign.CENTER, expand=True)]),
+                ft.CupertinoActionSheetAction(
+                    content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
+                                   [ft.Icon(icon=ft.Icons.DELETE),
+                                    ft.Text("Apagar histórico", text_align=ft.TextAlign.CENTER, expand=True)]),
                     on_click=lambda e: confirmar_exclusao(e),
                 ),
-                CupertinoActionSheetAction(
-                    content=Row(alignment=MainAxisAlignment.START,controls=
-                                   [Icon(name=Icons.COPY_ROUNDED),
-                                    Text("Copiar Histórico", text_align=TextAlign.CENTER, expand=True)]),
+                ft.CupertinoActionSheetAction(
+                    content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
+                                   [ft.Icon(icon=ft.Icons.COPY_ROUNDED),
+                                    ft.Text("Copiar Histórico", text_align=ft.TextAlign.CENTER, expand=True)]),
                     on_click=lambda e: copiar_texto(e),
                 ),
                 
@@ -198,11 +199,11 @@ def glicapp(page):
 
     page.overlay.append(sheet)
     # Botões de cálculo e salvar valores
-    calcular = ElevatedButton("Calcular",icon=Icons.CALCULATE, on_click=calculo)
-    tools = IconButton(icon=Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-    uibutton1 = Row(spacing=15, controls=[
+    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo)
+    tools = ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
+    uibutton1 = ft.Row(spacing=15, controls=[
         calcular,
-        Row(spacing=15,alignment=MainAxisAlignment.END, controls=[tools],expand=True),
+        ft.Row(spacing=15,alignment=ft.MainAxisAlignment.END, controls=[tools],expand=True),
         ])
 
     #action sheet

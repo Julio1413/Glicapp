@@ -1,12 +1,13 @@
-from flet import Page, Text, SnackBar, Colors, ThemeMode,Icons,Column,LineChart,LineChartData,LineChartDataPoint,FontWeight,Container,MainAxisAlignment
+import flet as ft
+import flet_charts as fc
 import os
 from pages import  home, ferramentas
 def graficos(page):
     page.clean()
     pasta_global = ferramentas.pasta_global()   
-    page.add(ferramentas.header(titulo='Gráficos de glicemia',icone=Icons.INSIGHTS,page=page))
-    coluna_principal=Column(
-            alignment=MainAxisAlignment.START,
+    page.add(ferramentas.header(titulo='Gráficos de glicemia',icone=ft.Icons.INSIGHTS,page=page))
+    coluna_principal=ft.Column(
+            alignment=ft.MainAxisAlignment.START,
             controls=[]
             )
     def read_and_process_file():
@@ -26,36 +27,36 @@ def graficos(page):
         data = read_and_process_file()
         
         if not data:
-            coluna_principal.controls=[Text("Histórico não encontrado ou excluído.", size=16, weight=FontWeight.BOLD)]
-            page.open(SnackBar(Text("Histórico não encontrado ou excluído."), open=True,bgcolor=Colors.RED))
+            coluna_principal.controls=[ft.Text("Histórico não encontrado ou excluído.", size=16, weight=ft.FontWeight.BOLD)]
+            page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
             page.update()
             return
         
         media_rates = sum(data) // len(data)
         quantidade_taxas = len(data) 
         
-        data_points = [LineChartDataPoint(i + 1, rate) for i, rate in enumerate(data)]
+        data_points = [fc.LineChartDataPoint(i + 1, rate) for i, rate in enumerate(data)]
         
         data_series = [
-            LineChartData(
-                data_points=data_points,
+            fc.LineChartData(
+                points=data_points,
                 stroke_width=2,
                 color=page.bgcolor,
                 curved=True,
-                stroke_cap_round=True,
+                rounded_stroke_cap=True,
             ),
         ]
         
-        chart = LineChart(
+        chart = fc.LineChart(
             data_series=data_series,
-            tooltip_bgcolor=Colors.with_opacity(0.0, Colors.GREY_100),
+            tooltip=fc.LineChartTooltip(bgcolor=ft.Colors.with_opacity(0.0, ft.Colors.GREY_100)),
             width=350,
             height=260,
         )
         
-        media_text = Text(f"Média: {media_rates:.0f}", size=14, weight=FontWeight.BOLD)
-        quantidade_text = Text(f"Taxas salvas: {quantidade_taxas}", size=14, weight=FontWeight.BOLD)
-        vg = Text("Visão geral:", size=25, weight=FontWeight.BOLD)
+        media_text = ft.Text(f"Média: {media_rates:.0f}", size=14, weight=ft.FontWeight.BOLD)
+        quantidade_text = ft.Text(f"Taxas salvas: {quantidade_taxas}", size=14, weight=ft.FontWeight.BOLD)
+        vg = ft.Text("Visão geral:", size=25, weight=ft.FontWeight.BOLD)
         coluna_principal.controls=[vg,media_text, quantidade_text, chart]
         page.update()
         

@@ -35,7 +35,7 @@ data = dt.datetime.now().strftime("Dia %d/%m/%y, às %H:%M:\n")
 def bem_vindo_glicapp(page):
     go_glicapp(page)
     snack = ft.SnackBar(content=ft.Text('Bem vindo(a) ao Glicapp!'),bgcolor=ft.Colors.GREEN,open=True)
-    page.open(snack)
+    page.show_dialog(snack)
     page.update()
 def go_glicapp(page):
     page.clean()
@@ -55,7 +55,7 @@ def notas_rapidas(page):
             file.write(texto3.value)
         with open(os.path.join(pasta_global,'nota4.txt'),'w') as file:
             file.write(texto4.value)
-        page.open(ft.SnackBar(ft.Text("Notas salvas com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
+        page.show_dialog(ft.SnackBar(ft.Text("Notas salvas com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
         page.update()
     
     def carregar_dados(e):
@@ -75,9 +75,9 @@ def notas_rapidas(page):
         
     #construção da página
     header = ft.Container(
-        margin=ft.margin.only(top=30),
+        margin=ft.Margin.only(top=30),
         content=ft.Container(
-            padding=0,border_radius=ft.border_radius.all(20),
+            padding=0,border_radius=ft.BorderRadius.all(20),
             content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
          
                controls=[
@@ -90,10 +90,10 @@ def notas_rapidas(page):
     )
     page.add(header,ft.Text('\n',size=5))
     #textfields
-    texto1 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True)
-    texto2 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True)
-    texto3 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True)
-    texto4 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True)
+    texto1 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True,border_radius=20)
+    texto2 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True,border_radius=20)
+    texto3 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True,border_radius=20)
+    texto4 = ft.TextField(border_color=ft.Colors.TRANSPARENT,text_size=10,multiline=True,expand=True,border_radius=20)
    
     
 
@@ -143,11 +143,11 @@ def notas_rapidas(page):
     container_color = ft.colors.WHITE if page.platform_brightness == ft.Brightness.LIGHT else ft.Colors.BLACK87
     container = ft.Container(
             expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
+            margin=ft.Margin.all(-10),
+            padding=ft.Padding.all(17),
+            border_radius=ft.BorderRadius.only(top_left=35, top_right=35),
             bgcolor=container_color,
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment.CENTER,
             content=ft.Column(
                 alignment=ft.MainAxisAlignment.START,
                 controls=[
@@ -189,12 +189,12 @@ def relatorio (page):
             relt.value = f'Nome: {nome_fill}\nData de nascimento: {dia_fill}\{mes_fill}\{ano_fill}\nTelefone: {tel_fill}\nE-mail: {email_fill}\n\nHistórico de glicemia:\n{historico}'
         else:
             relt.value = 'Histórico não encontrado ou excluído.'
-            page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
+            page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
         page.update()
     
     #submenus
     def send(_):
-        ip_code = ft.TextField(label='Código Glicapp',hint_text='000.000.000.000')
+        ip_code = ft.TextField(label='Código Glicapp',hint_text='000.000.000.000',border_radius=20)
         
         def send_cancel(_):
             popup_send.open = False
@@ -210,7 +210,7 @@ def relatorio (page):
                 s.connect((host, porta))
                 print(f"Conectado ao servidor {host}:{porta}")
                 snack = ft.SnackBar(ft.Text(f"Conectado ao servidor {host}:{porta}"), open=True,bgcolor=ft.Colors.GREEN)
-                page.open(snack)
+                page.show_dialog(snack)
                 page.update()
 
                 # Solicita a mensagem ao usuário
@@ -231,7 +231,7 @@ def relatorio (page):
             except Exception as e:
                 print(f"Erro ao conectar: {e}")
                 snack = ft.SnackBar(ft.Text(f"Erro ao conectar: {e}"), open=True,bgcolor=ft.Colors.GREEN)
-                page.open(snack)
+                page.show_dialog(snack)
                 page.update()
                 s.close()
             send_cancel(_)
@@ -242,12 +242,12 @@ def relatorio (page):
                 ft.Container(
                         blur=(15,15),
                         bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                        margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                        border_radius=ft.border_radius.all(20),
+                        margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
+                        border_radius=ft.BorderRadius.all(20),
                         expand=True,
                         height=250,
                         width=400,
-                        padding=ft.padding.all(6),
+                        padding=ft.Padding.all(6),
                         content=ft.Column(
                             alignment=ft.MainAxisAlignment.START,
                             controls=[
@@ -277,15 +277,15 @@ def relatorio (page):
         
     def copiar_texto(e):
         page.set_clipboard(relt.value)  # Copia o texto para a área de transferência
-        page.open(ft.SnackBar(ft.Text("Texto copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
+        page.show_dialog(ft.SnackBar(ft.Text("Texto copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
         toggle_sheet()
         page.update()
         
     header = ft.Container(
-        margin=ft.margin.only(top=30),
+        margin=ft.Margin.only(top=30),
         content=ft.Container(
             padding=0,
-            border_radius=ft.border_radius.all(20),
+            border_radius=ft.BorderRadius.all(20),
             content=ft.Row(
                 controls=[
                     ft.IconButton(
@@ -305,14 +305,14 @@ def relatorio (page):
                 alignment=ft.MainAxisAlignment.SPACE_AROUND,
             ),
             height=50,
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment.CENTER,
         ),
     )
     page.add(header,ft.Text('\n',size=5))
     
     #elementos da página
     
-    relt = ft.TextField(label="Relatório de glicemia:",multiline=True,read_only=True,expand=True,border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK))
+    relt = ft.TextField(label="Relatório de glicemia:",multiline=True,read_only=True,expand=True,border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK),border_radius=20)
     
     #elementos adicionais
     def toggle_sheet(e):
@@ -352,11 +352,11 @@ def relatorio (page):
     container_color = ft.colors.WHITE if page.platform_brightness == ft.Brightness.LIGHT else ft.Colors.BLACK87
     container = ft.Container(
         expand=True,
-        margin=ft.margin.all(-10),
-        padding=ft.padding.all(17),
-        border_radius=ft.border_radius.only(top_left=35, top_right=35),
+        margin=ft.Margin.all(-10),
+        padding=ft.Padding.all(17),
+        border_radius=ft.BorderRadius.only(top_left=35, top_right=35),
         bgcolor=container_color,
-        alignment=ft.alignment.center,
+        alignment=ft.Alignment.CENTER,
         content=ft.Column(
             alignment=ft.MainAxisAlignment.CENTER,
             controls=[
@@ -373,10 +373,10 @@ def relatorio (page):
 
 def graficos_f(page):
     header = ft.Container(
-        margin=ft.margin.only(top=30),
+        margin=ft.Margin.only(top=30),
         content=ft.Container(
             padding=0,
-            border_radius=ft.border_radius.all(20),
+            border_radius=ft.BorderRadius.all(20),
             content=ft.Row(
                 controls=[
                     ft.IconButton(
@@ -396,7 +396,7 @@ def graficos_f(page):
                 alignment=ft.MainAxisAlignment.SPACE_AROUND,
             ),
             height=50,
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment.CENTER,
         ),
     )
 
@@ -420,7 +420,7 @@ def graficos_f(page):
         if not data:
             page.add(header)
             page.add(ft.Text("Histórico não encontrado ou excluído.", size=16, weight=ft.FontWeight.BOLD))
-            page.open(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
+            page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído."), open=True,bgcolor=ft.Colors.RED))
             page.update()
             return
         
@@ -458,11 +458,11 @@ def graficos_f(page):
         
         container = ft.Container(
             expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
+            margin=ft.Margin.all(-10),
+            padding=ft.Padding.all(17),
+            border_radius=ft.BorderRadius.only(top_left=35, top_right=35),
             bgcolor=container_color,
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment.CENTER,
             content=ft.Column(
                 alignment=ft.MainAxisAlignment.START,
                 controls=[vg, media_text, quantidade_text, chart]
@@ -480,7 +480,7 @@ def hipoe(page):
         def confirmar_exclusao_hipoe(_):
             if os.path.exists(arquivo_historico):
                 os.remove(arquivo_historico)
-            page.open(ft.SnackBar(content=ft.Text("Histórico excluído com sucesso!"),bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(content=ft.Text("Histórico excluído com sucesso!"),bgcolor=ft.Colors.GREEN))
             hipoe_texto.value = " "
             popup_exclusao.open = False
             page.update()
@@ -494,12 +494,12 @@ def hipoe(page):
                     ft.Container(
                             blur=(15,15),
                             bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                            margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                            border_radius=ft.border_radius.all(20),
+                            margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
+                            border_radius=ft.BorderRadius.all(20),
                             expand=True,
                             height=360,
                             width=400,
-                            padding=ft.padding.all(6),
+                            padding=ft.Padding.all(6),
                             content=ft.Column(
                                 alignment=ft.MainAxisAlignment.START,
                                 controls=[
@@ -551,9 +551,9 @@ def hipoe(page):
             hipoe_texto.value = " "
 
     header = ft.Container(
-        margin=ft.margin.only(top=30),
+        margin=ft.Margin.only(top=30),
         content=ft.Container(
-            padding=0,border_radius=ft.border_radius.all(20),
+            padding=0,border_radius=ft.BorderRadius.all(20),
             content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
                 controls=[
                     ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: go_glicapp(page)),
@@ -566,8 +566,8 @@ def hipoe(page):
     page.add(header,ft.Text('\n',size=5))
 
     #campos de entrada
-    taxa_hipoe = ft.TextField(label="Taxa", keyboard_type=ft.KeyboardType.NUMBER)
-    obs = ft.TextField(label="Observação")
+    taxa_hipoe = ft.TextField(label="Taxa", keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    obs = ft.TextField(label="Observação",border_radius=20)
 
     linehipoe1 = ft.Column(controls=[taxa_hipoe, obs])
 
@@ -579,7 +579,7 @@ def hipoe(page):
     )
 
     #campo de histórico
-    hipoe_texto = ft.TextField(label="Histórico de Extremos",value="",height=340,width=365,read_only=True,multiline=True,expand=True,border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK))
+    hipoe_texto = ft.TextField(label="Histórico de Extremos",value="",height=340,width=365,read_only=True,multiline=True,expand=True,border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK),border_radius=20)
     carregar_historico()
 
     #linha de botões 2
@@ -597,11 +597,11 @@ def hipoe(page):
     page.add(
         ft.Container(
             expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
+            margin=ft.Margin.all(-10),
+            padding=ft.Padding.all(17),
+            border_radius=ft.BorderRadius.only(top_left=35, top_right=35),
             bgcolor=container_color,
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment.CENTER,
             content=ft.Column(
                 alignment=ft.MainAxisAlignment.CENTER,
                 controls=[
@@ -619,9 +619,9 @@ def configs(page):
     
     #configuração de edição de dados
     def editar_dados (_):
-        nome_fill = ft.TextField(label='Insira seu nome',keyboard_type=ft.KeyboardType.TEXT,color=ft.Colors.BLACK)
-        tel_fill = ft.TextField(label='Telefone',hint_text="(00) 00000-0000",keyboard_type=ft.KeyboardType.PHONE,color=ft.Colors.BLACK)
-        email_fill = ft.TextField(label='E-mail',keyboard_type=ft.KeyboardType.EMAIL,color=ft.Colors.BLACK)
+        nome_fill = ft.TextField(label='Insira seu nome',keyboard_type=ft.KeyboardType.TEXT,color=ft.Colors.BLACK,border_radius=20)
+        tel_fill = ft.TextField(label='Telefone',hint_text="(00) 00000-0000",keyboard_type=ft.KeyboardType.PHONE,color=ft.Colors.BLACK,border_radius=20)
+        email_fill = ft.TextField(label='E-mail',keyboard_type=ft.KeyboardType.EMAIL,color=ft.Colors.BLACK,border_radius=20)
         #ler informações de login
         with open(os.path.join(pasta_global, "nome.txt"), "r") as file:
                     nome_fill.value = file.read()
@@ -638,7 +638,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "email.txt"), "w") as file:
                 file.write(email_fill.value)
             editar_config.open = False
-            page.open(ft.SnackBar(ft.Text(f"{nome_fill.value}, seus dados foram salvos com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"{nome_fill.value}, seus dados foram salvos com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
 
     
@@ -652,12 +652,12 @@ def configs(page):
                     ft.Container(
                             blur=(15,15),
                             bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                            margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                            border_radius=ft.border_radius.all(20),
+                            margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
+                            border_radius=ft.BorderRadius.all(20),
                             expand=True,
                             height=400,
                             width=400,
-                            padding=ft.padding.all(6),
+                            padding=ft.Padding.all(6),
                             content=ft.Column(
                                 alignment=ft.MainAxisAlignment.START,
                                 controls=[
@@ -670,15 +670,15 @@ def configs(page):
                                     ft.Text('\n',size=5),
                                     ft.Container(
                                         expand=False,
-                                        margin=ft.margin.only(top=0,left=0,right=0,bottom=0),
+                                        margin=ft.Margin.only(top=0,left=0,right=0,bottom=0),
                                         
                                         bgcolor=ft.Colors.with_opacity(0.9,ft.Colors.WHITE70),
                                         blur=(15,15),
                                         scale=0.95,
                                         
-                                        border_radius=ft.border_radius.all(20),
+                                        border_radius=ft.BorderRadius.all(20),
                                         padding=10,
-                                        alignment=ft.alignment.top_center,
+                                        alignment=ft.Alignment.top_center,
                                         content=ft.Column(controls=[
                                             nome_fill,
                                             tel_fill,
@@ -708,7 +708,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_rosa (_):
             cor_pagina = "PINK_400"  # Apenas o nome da cor, sem "ft.Colors."
@@ -716,7 +716,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_laranja (_):
             cor_pagina = "ORANGE"  # Apenas o nome da cor, sem "ft.Colors."
@@ -724,7 +724,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_purple (_):
             cor_pagina = "PURPLE_200"  # Apenas o nome da cor, sem "ft.Colors."
@@ -732,7 +732,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_indigo (_):
             cor_pagina = "INDIGO_800"  # Apenas o nome da cor, sem "ft.Colors."
@@ -740,7 +740,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_vinho (_):
             cor_pagina = "PINK_ACCENT_700"  # Apenas o nome da cor, sem "ft.Colors."
@@ -748,7 +748,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_red (_):
             cor_pagina = "RED"  # Apenas o nome da cor, sem "ft.Colors."
@@ -756,7 +756,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_verde (_):
             cor_pagina = "LIGHT_GREEN_ACCENT_400"  # Apenas o nome da cor, sem "ft.Colors."
@@ -764,7 +764,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_red2 (_):
             cor_pagina = "RED_200"  # Apenas o nome da cor, sem "ft.Colors."
@@ -772,7 +772,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def color_pink2 (_):
             cor_pagina = "PINK_200"  # Apenas o nome da cor, sem "ft.Colors."
@@ -780,7 +780,7 @@ def configs(page):
             with open(os.path.join(pasta_global, "page_bgcolor.txt"), "w") as file:
                 file.write(cor_pagina)  # Salva só o nome da cor
             popup_color.open = False
-            page.open(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text(f"A cor de fundo foi alterada para {cor_pagina} com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
 
         #cancelar configuração
@@ -793,12 +793,12 @@ def configs(page):
                     ft.Container(
                             blur=(15,15),
                             bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                            margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                            border_radius=ft.border_radius.all(20),
+                            margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
+                            border_radius=ft.BorderRadius.all(20),
                             expand=True,
                             height=540,
                             width=400,
-                            padding=ft.padding.all(6),
+                            padding=ft.Padding.all(6),
                             content=ft.Column(scroll=ft.ScrollMode.ADAPTIVE,
                                 alignment=ft.MainAxisAlignment.START,
                                 controls=[
@@ -837,9 +837,9 @@ def configs(page):
 
     #página
     header = ft.Container(
-        margin=ft.margin.only(top=30),
+        margin=ft.Margin.only(top=30),
         content=ft.Container(
-            padding=0,border_radius=ft.border_radius.all(20),
+            padding=0,border_radius=ft.BorderRadius.all(20),
             content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,
                 controls=[
                     ft.IconButton(icon_color=ft.Colors.WHITE,icon=ft.Icons.ARROW_BACK_IOS_ROUNDED,on_click=lambda _: go_glicapp(page)),
@@ -941,25 +941,25 @@ def glicapp(page):
                 ft.Container(
                     blur=(10,15),
                     bgcolor=ft.Colors.WHITE.with_opacity(drawer_opacity,drawer_color),
-                    margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                    border_radius=ft.border_radius.all(20),
+                    margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
+                    border_radius=ft.BorderRadius.all(20),
                     expand=True,
                     height=800,
-                    padding=ft.padding.all(6),
+                    padding=ft.Padding.all(6),
                     content=ft.Column(
                         alignment=ft.MainAxisAlignment.START,
                         controls=[
                                 ft.Container(
                                     expand=False,
-                                    margin=ft.margin.only(top=0,left=0,right=0,bottom=0),
+                                    margin=ft.Margin.only(top=0,left=0,right=0,bottom=0),
                                     height=180,
                                     bgcolor=ft.Colors.with_opacity(0.9,ft.Colors.WHITE70),
                                     blur=(15,15),
                                     scale=0.95,
                                     
-                                    border_radius=ft.border_radius.all(20),
+                                    border_radius=ft.BorderRadius.all(20),
                                     padding=10,
-                                    alignment=ft.alignment.top_center,
+                                    alignment=ft.Alignment.top_center,
                                     content=ft.Column(controls=[
                                         ft.Row(alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                                             controls=[
@@ -979,7 +979,7 @@ def glicapp(page):
                                         
                                         ],
                                 )),
-                                ft.Container(margin=ft.margin.only(top=10,left=25,right=24),content=ft.Column(
+                                ft.Container(margin=ft.Margin.only(top=10,left=25,right=24),content=ft.Column(
                                     controls=[
                                         ft.Row(controls=[
                                             ft.Column(controls=[ft.Icon(scale=1.15,name=ft.Icons.LOCAL_FIRE_DEPARTMENT)]),
@@ -1010,8 +1010,8 @@ def glicapp(page):
         e.control.page.update()
     #container da ui superior
     page.add(ft.Container(
-        margin=ft.margin.only(top=30), 
-        content=ft.Container(padding=0,border_radius=ft.border_radius.all(10),alignment=ft.alignment.center,
+        margin=ft.Margin.only(top=30), 
+        content=ft.Container(padding=0,border_radius=ft.BorderRadius.all(10),alignment=ft.Alignment.CENTER,
             content=ft.Row(alignment=ft.MainAxisAlignment.SPACE_AROUND,controls=[
                     ft.IconButton(icon=ft.Icons.MENU_ROUNDED,on_click=open_drawer,icon_color=ft.Colors.WHITE,icon_size=30),
                     ft.Text(value="Controle do diabetes",size=23, weight=ft.FontWeight.BOLD,color=ft.Colors.WHITE),
@@ -1037,7 +1037,7 @@ def glicapp(page):
         border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK),
         read_only=True,
         multiline=True,
-        expand=True,
+        expand=True,border_radius=20
     )
     
     
@@ -1124,7 +1124,7 @@ def glicapp(page):
             global historico_variavel
             historico_variavel = ""
             historico_tela.value = historico_variavel
-            page.open(ft.SnackBar(ft.Text("Histórico excluído com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(ft.Text("Histórico excluído com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             dialog.open = False
             page.update()
 
@@ -1137,12 +1137,12 @@ def glicapp(page):
             content=ft.Container(
                             blur=(15,15),
                             bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
-                            margin=ft.margin.only(top=4,left=4,right=4,bottom=4),
-                            border_radius=ft.border_radius.all(20),
+                            margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
+                            border_radius=ft.BorderRadius.all(20),
                             expand=True,
                             height=370,
                             width=400,
-                            padding=ft.padding.all(6),
+                            padding=ft.Padding.all(6),
                             content=ft.Column(
                                 alignment=ft.MainAxisAlignment.START,
                                 controls=[
@@ -1175,13 +1175,13 @@ def glicapp(page):
         
 
     # Campos de entrada
-    taxa = ft.TextField(label="Taxa", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER)
-    carb = ft.TextField(label="Carboidratos", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER)
-    fsi = ft.TextField(label="FSI", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER)
-    ric = ft.TextField(label="RIC", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER)
-    meta = ft.TextField(label="Meta", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER)
-    result = ft.TextField(label="Unidades de insulina", value="", height=50,width=165,expand=True, read_only=True)
-    obs = ft.TextField(label="Observações", value="", height=50,multiline=True, keyboard_type=ft.KeyboardType.TEXT,text_size=15)
+    taxa = ft.TextField(label="Taxa", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    carb = ft.TextField(label="Carboidratos", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    fsi = ft.TextField(label="FSI", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    ric = ft.TextField(label="RIC", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    meta = ft.TextField(label="Meta", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    result = ft.TextField(label="Unidades de insulina", value="", height=50,width=165,expand=True, read_only=True,border_radius=20)
+    obs = ft.TextField(label="Observações", value="", height=50,multiline=True, keyboard_type=ft.KeyboardType.TEXT,text_size=15,border_radius=20)
 
     # Carregar os valores salvos para RIC, FSI e META
     carregar_RIC_FSI_META()
@@ -1210,7 +1210,7 @@ def glicapp(page):
         page.update()
     def copiar_texto(e):
         page.set_clipboard(historico_tela.value)  # Copia o texto para a área de transferência
-        page.open(ft.SnackBar(ft.Text("Histórico copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
+        page.show_dialog(ft.SnackBar(ft.Text("Histórico copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
         toggle_sheet(e)
         page.update()
         
@@ -1258,11 +1258,11 @@ def glicapp(page):
     page.add(
         ft.Container(
             expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
+            margin=ft.Margin.all(-10),
+            padding=ft.Padding.all(17),
+            border_radius=ft.BorderRadius.only(top_left=35, top_right=35),
             bgcolor=container_color,
-            alignment=ft.alignment.center,
+            alignment=ft.Alignment.CENTER,
             content=ft.Column(
                 alignment=ft.MainAxisAlignment.CENTER,
                 controls=[
@@ -1287,7 +1287,7 @@ def login_page_1(page):
         
         # Verifica se algum campo está vazio
         if any(not campo.strip() for campo in login_list):
-            page.open(ft.SnackBar(ft.Text("Preencha todos os campos corretamente!"), open=True,bgcolor=ft.Colors.RED))
+            page.show_dialog(ft.SnackBar(ft.Text("Preencha todos os campos corretamente!"), open=True,bgcolor=ft.Colors.RED))
         else:
             # Salva os dados em um arquivo de texto na pasta_global
             with open(os.path.join(pasta_global, "dia_nascimento.txt"), "w") as file:
@@ -1310,9 +1310,9 @@ def login_page_1(page):
 
 
     header = ft.Container(
-        margin=ft.margin.only(top=30,left=10),
+        margin=ft.Margin.only(top=30,left=10),
         content=ft.Container(
-            padding=0,border_radius=ft.border_radius.all(20),
+            padding=0,border_radius=ft.BorderRadius.all(20),
             content=ft.Row(alignment=ft.MainAxisAlignment.START,
                 controls=[
                     ft.Text(value="Bem vindo(a) ao Glicapp!",color=ft.Colors.WHITE,size=23,weight=ft.FontWeight.BOLD),
@@ -1322,18 +1322,17 @@ def login_page_1(page):
         ),
     )
     #entrada da página
-    dia_n = ft.TextField(label='Dia',hint_text="00",width=105,keyboard_type=ft.KeyboardType.NUMBER)
-    mes_n = ft.TextField(label='Mês',hint_text="00",width=105,keyboard_type=ft.KeyboardType.NUMBER)
-    ano_n = ft.TextField(label='Ano',hint_text="0000",width=105,keyboard_type=ft.KeyboardType.NUMBER)
-    data_fill = ft.Row(spacing=10,alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[dia_n,mes_n,ano_n])
+    dia_n = ft.TextField(label='Dia',hint_text="00",width=105,keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    mes_n = ft.TextField(label='Mês',hint_text="00",width=105,keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    ano_n = ft.TextField(label='Ano',hint_text="0000",width=105,keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    data_fill = ft.Row(spacing=10,alignment=ft.MainAxisAlignment.SPACE_BETWEEN,controls=[dia_n,mes_n,ano_n],border_radius=20)
 
 
-    nome_fill = ft.TextField(label='Insira seu nome')
-    tel_fill = ft.TextField(label='Telefone',hint_text="(00) 00000-0000",keyboard_type=ft.KeyboardType.PHONE)
-    email_fill = ft.TextField(label='E-mail',keyboard_type=ft.KeyboardType.EMAIL)
+    nome_fill = ft.TextField(label='Insira seu nome',border_radius=20)
+    tel_fill = ft.TextField(label='Telefone',hint_text="(00) 00000-0000",keyboard_type=ft.KeyboardType.PHONE,border_radius=20)
+    email_fill = ft.TextField(label='E-mail',keyboard_type=ft.KeyboardType.EMAIL,border_radius=20)
     #outros elementos
-    aviso = ft.TextField(expand=True,multiline=True,read_only=True,value='Aviso Importante!\n\nO uso deste aplicativo sem recomendação médica ou sem os dados essenciais (RIC, FSI e META glicêmica) para contagem de carboidratos pode resultar em cálculos incorretos.\n\nConsulte um profissional de saúde antes de utilizar o app.\n\nSeus dados serão salvos para serem utilizados em relatóricos personalizados para o profissional da sua escolha cso use o "Glicapp para Médicos".'
-                    )
+    aviso = ft.TextField(expand=True,multiline=True,read_only=True,value='Aviso Importante!\n\nO uso deste aplicativo sem recomendação médica ou sem os dados essenciais (RIC, FSI e META glicêmica) para contagem de carboidratos pode resultar em cálculos incorretos.\n\nConsulte um profissional de saúde antes de utilizar o app.\n\nSeus dados serão salvos para serem utilizados em relatóricos personalizados para o profissional da sua escolha cso use o "Glicapp para Médicos".',border_radius=20)
     
     #botões
     prosseguir_btn = ft.ElevatedButton(icon=ft.Icons.ARROW_CIRCLE_RIGHT,text='Continuar',width=300,on_click=login_process)
@@ -1349,11 +1348,11 @@ def login_page_1(page):
     page.add(
         ft.Container(
             expand=True,
-            margin=ft.margin.all(-10),
-            padding=ft.padding.all(17),
-            border_radius=ft.border_radius.only(top_left=35, top_right=35),
+            margin=ft.Margin.all(-10),
+            padding=ft.Padding.all(17),
+            border_radius=ft.BorderRadius.only(top_left=35, top_right=35),
             bgcolor=container_color,
-            alignment=ft.alignment.top_center,
+            alignment=ft.Alignment.top_center,
             content=ft.Column(
                 alignment=ft.MainAxisAlignment.START,
                 controls=[

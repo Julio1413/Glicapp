@@ -1,4 +1,4 @@
-from flet import Page, Text, SnackBar, Colors, ThemeMode,Icons,Column,Row,TextField,ElevatedButton,KeyboardType,FontWeight,MainAxisAlignment,Icon
+import flet as ft
 import os
 import datetime as dt
 from pages import ferramentas
@@ -10,26 +10,26 @@ def hipoe(page):
         def confirmar_exclusao_hipoe(_):
             if os.path.exists(arquivo_historico):
                 os.remove(arquivo_historico)
-            page.open(SnackBar(content=Text("Histórico excluído com sucesso!"),bgcolor=Colors.GREEN))
+            page.show_dialog(ft.SnackBar(content=ft.Text("Histórico excluído com sucesso!"),bgcolor=ft.Colors.GREEN))
             hipoe_texto.value = ''
             dialogo.open = False
             page.update()
         dialogo = ferramentas.dialog(
             page=page,
             titulo='Excluir histórico',
-            icone_d=Icons.DELETE,
-            icone_e=Icons.INFO,
+            icone_d=ft.Icons.DELETE,
+            icone_e=ft.Icons.INFO,
             funcao_btn=confirmar_exclusao_hipoe,
             texto_btn='Excluir',
             conteudo=[
-                Row(alignment=MainAxisAlignment.CENTER,controls=[
-                                        Icon(name=Icons.DELETE_FOREVER_ROUNDED,color=Colors.RED,size=130),
+                ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
+                                        ft.Icon(icon=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=130),
                                     ]),
-                                    Text("Tem certeza que deseja excluir o histórico?",size=15,weight=FontWeight.BOLD),
+                                    ft.Text("Tem certeza que deseja excluir o histórico?",size=15,weight=ft.FontWeight.BOLD),
             ]
         )
-        if os.path.exists(os.path.join(pasta_global,'historico_hipoe.txt')):page.open(dialogo)
-        else: page.open(SnackBar(content=Text("Hostórico não encontrado ou excluído!"),bgcolor=Colors.RED))
+        if os.path.exists(os.path.join(pasta_global,'historico_hipoe.txt')):page.show_dialog(dialogo)
+        else: page.show_dialog(ft.SnackBar(content=ft.Text("Hostórico não encontrado ou excluído!"),bgcolor=ft.Colors.RED))
         page.update()
 
 
@@ -53,28 +53,28 @@ def hipoe(page):
         else:
             hipoe_texto.value = " "
     #header da pagina
-    page.add(ferramentas.header(titulo='Extremos de glicemia',icone=Icons.LOCAL_FIRE_DEPARTMENT,page=page))
+    page.add(ferramentas.header(titulo='Extremos de glicemia',icone=ft.Icons.LOCAL_FIRE_DEPARTMENT,page=page))
 
     #campos de entrada
-    taxa_hipoe = TextField(label="Taxa", keyboard_type=KeyboardType.NUMBER)
-    obs = TextField(label="Observação")
+    taxa_hipoe = ft.TextField(label="Taxa", keyboard_type=ft.KeyboardType.NUMBER,width=page.width,border_radius=20)
+    obs = ft.TextField(label="Observação",width=page.width,border_radius=20)
 
-    linehipoe1 = Column(controls=[taxa_hipoe, obs])
+    linehipoe1 = ft.Column(controls=[taxa_hipoe, obs])
 
     #linha de botões 1
     hipoebutton1 = (
-        Row(
-            controls=[ElevatedButton(icon=Icons.SAVE, text="Salvar", on_click=registro_hipoe)]
+        ft.Row(
+            controls=[ft.ElevatedButton(icon=ft.Icons.SAVE, content=ft.Text("Salvar"), on_click=registro_hipoe)]
         )
     )
 
     #campo de histórico
-    hipoe_texto = TextField(label="Histórico de Extremos",value="",height=340,width=365,read_only=True,multiline=True,expand=True,border_color=Colors.with_opacity(0.0,Colors.BLACK))
+    hipoe_texto = ft.TextField(label="Histórico de Extremos",value="",height=340,width=365,read_only=True,multiline=True,expand=True,border_color=ft.Colors.with_opacity(0.0,ft.Colors.BLACK),border_radius=20)
     carregar_historico()
 
     #linha de botões 2
-    hipoebutton2 = (Row(controls=[
-        ElevatedButton("Excluir histórico",icon=Icons.DELETE, on_click=excluir_historico_hipoe),
+    hipoebutton2 = (ft.Row(controls=[
+        ft.ElevatedButton("Excluir histórico",icon=ft.Icons.DELETE, on_click=excluir_historico_hipoe),
     ]))
     
     page.add(ferramentas.container(page=page,controles=[
