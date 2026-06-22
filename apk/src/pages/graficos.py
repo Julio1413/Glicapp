@@ -4,8 +4,7 @@ import os
 from pages import  home, ferramentas
 def graficos(page):
     page.clean()
-    pasta_global = ferramentas.pasta_global()   
-    page.add(ferramentas.header(titulo='Gráficos de glicemia',icone=ft.Icons.INSIGHTS,page=page))
+    page.add(ferramentas.header(titulo='Estatísticas',icone=ft.Icons.INSIGHTS,page=page))
     coluna_principal=ft.Column(
             alignment=ft.MainAxisAlignment.START,
             controls=[]

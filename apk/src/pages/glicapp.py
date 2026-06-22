@@ -25,27 +25,30 @@ def glicapp(page, insulina_calculada=None):
     
     # Campo de histórico (defina antes de usá-lo em outras funções)
     historico_tela = ft.Container(
-        bgcolor=ft.Colors.with_opacity(0.3, ft.Colors.GREY_100),
-        border_radius=20,
+        bgcolor=ft.Colors.TRANSPARENT,
+        border_radius=32,border=ft.Border.all(1, ft.Colors.BLACK),
         padding=10,
         expand=True,width=page.width,
-        content=ft.Column(controls=[])
+        content=ft.Column(controls=[],spacing=2,scroll=ft.ScrollMode.AUTO)
     )
 
     for registro in historico_variavel:
         historico_tela.content.controls.append(
             ft.Container(
-                bgcolor=ft.Colors.with_opacity(0.3, ft.Colors.GREY_100),
-                border_radius=10,
+                bgcolor=ft.Colors.TRANSPARENT,
+                width=page.width,
+                border_radius=15,
                 margin=ft.Margin.only(bottom=10),
                 padding=ft.Padding.all(10),
                 content=ft.Column(
+                    spacing=2,
                     controls=[
-                        ft.Text(f"{registro['data'].strip()}"),
-                        ft.Text(f"Taxa: {registro['taxa']} mg/dL"),
-                        ft.Text(f"Carboidratos: {registro['carboidratos']} g"),
-                        ft.Text(f"Insulina calculada: {registro['insulina calculada']} U"),
-                        ft.Text(f"Observação: {registro['observação']}"),
+                        ft.Text(f"{registro['data'].strip()}",selectable=True,weight=ft.FontWeight.BOLD),
+                        ft.Text(f"Taxa: {registro['taxa']} mg/dL",selectable=True,),
+                        ft.Text(f"Carboidratos: {registro['carboidratos']} g",selectable=True,),
+                        ft.Text(f"Insulina calculada: {registro['insulina calculada']} U",selectable=True,),
+                        ft.Text(f"Observação: {registro['observação']}",selectable=True,),
+                        ft.Divider(),
                     ]
                 )
             )
@@ -123,11 +126,12 @@ def glicapp(page, insulina_calculada=None):
     def confirmar_exclusao(_):
         def excluir_historico(e):
             # Excluir o arquivo de histórico e limpar o conteúdo na interface
-            if ferramentas.arquivo_existe("historico.txt"):
-                ferramentas.deletar_arquivo("historico.txt")
+            if ferramentas.arquivo_existe("historico.json"):
+                ferramentas.deletar_arquivo("historico.json")
                 ferramentas.deletar_arquivo("base_historico.txt")
             page.show_dialog(ft.SnackBar(ft.Text("Histórico excluído com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
             dialogo.open = False
+            sheet.open = False
             glicapp(page)
             page.update()
 
@@ -140,7 +144,7 @@ def glicapp(page, insulina_calculada=None):
                             page=page,
                             conteudo=[
                                 ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
-                                        ft.Icon(name=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=130),
+                                        ft.Icon(icon=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=130),
                                     ]),
                                 ft.Text('Você tem certeza que deseja excluir o histórico?',size=15,weight=ft.FontWeight.BOLD),
                             ]
@@ -149,38 +153,27 @@ def glicapp(page, insulina_calculada=None):
         page.update()
         
 
-    # Campos de entrada
-    taxa = ft.TextField(label="Taxa", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
-    carb = ft.TextField(label="Carboidratos", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
-    fsi = ft.TextField(label="FSI", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
-    ric = ft.TextField(label="RIC", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
-    meta = ft.TextField(label="Meta", value="", height=50,width=165,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
-    result = ft.TextField(label="Unidades de insulina", value=insulina_calculada, height=50,width=165,expand=True, read_only=True,border_radius=20)
-    obs = ft.TextField(label="Observações", value="", height=65,multiline=True, keyboard_type=ft.KeyboardType.TEXT,text_size=15, width=page.width,border_radius=20)
 
-    # Carregar os valores salvos para RIC, FSI e META
+
+
+    #Interface
+
+    taxa = ft.TextField(label="Taxa (mg/dL)", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
+    carb = ft.TextField(label="Carboidratos (g)", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
+    fsi = ft.TextField(label="FSI", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
+    ric = ft.TextField(label="RIC", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
+    meta = ft.TextField(label="Meta", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
+    result = ft.TextField(label="Unidades de insulina", value=insulina_calculada, height=50,expand=True, read_only=True,border_radius=32)
+    obs = ft.TextField(label="Observações", value="", height=50,multiline=True, keyboard_type=ft.KeyboardType.TEXT,text_size=15,width=page.width,border_radius=32)
     carregar_RIC_FSI_META()
 
-    # Layout da página
-    layout1 = ft.Row(
-            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            controls=[ 
-                ft.Column(controls=[taxa, fsi, meta]), 
-                ft.Column(controls=[carb, ric, result]), 
-    ])
-
-    #canivete suiço
+    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo,height=50)
+    
     def toggle_sheet(e):
-        if ferramentas.arquivo_existe("historico.txt"): sheet.open = not sheet.open
+        if ferramentas.arquivo_existe("historico.json"): sheet.open = not sheet.open
+        
         else: page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído!"), open=True,bgcolor=ft.Colors.RED))
         page.update()
-    def copiar_texto(e):
-        page.set_clipboard(historico_tela.value)
-        page.show_dialog(ft.SnackBar(ft.Text("Histórico copiado para área de transferência!"), open=True,bgcolor=ft.Colors.GREEN))
-        toggle_sheet(e)
-        page.update()
-        
-
     sheet = ft.CupertinoBottomSheet(
         ft.CupertinoActionSheet(
             title=ft.Text("Ferramentas do Glicapp",size=15),
@@ -194,36 +187,22 @@ def glicapp(page, insulina_calculada=None):
                                     ft.Text("Apagar histórico", text_align=ft.TextAlign.CENTER, expand=True)]),
                     on_click=lambda e: confirmar_exclusao(e),
                 ),
-                ft.CupertinoActionSheetAction(
-                    content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
-                                   [ft.Icon(icon=ft.Icons.COPY_ROUNDED),
-                                    ft.Text("Copiar Histórico", text_align=ft.TextAlign.CENTER, expand=True)]),
-                    on_click=lambda e: copiar_texto(e),
-                ),
+    
                 
             ],
         )
     )
 
     page.overlay.append(sheet)
-    # Botões de cálculo e salvar valores
-    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo)
-    tools = ft.IconButton(icon=ft.Icons.BUILD_ROUNDED,on_click=toggle_sheet)
-    uibutton1 = ft.Row(spacing=15, controls=[
-        calcular,
-        ft.Row(spacing=15,alignment=ft.MainAxisAlignment.END, controls=[tools],expand=True),
-        ])
-
-    #action sheet
-        
-    
-    
+    page.floating_action_button = ft.FloatingActionButton(on_click=toggle_sheet, icon=ft.Icons.BUILD_ROUNDED,bgcolor=page.bgcolor)
     
     # Definir cor do container com base no brilho do sistema
     page.add(ferramentas.container(page=page,controles=[
-            layout1,
+            ft.Row(controls=[taxa, carb]),
+            ft.Row(controls=[fsi, ric]),
+            ft.Row(controls=[meta, result]),            
             obs,
-            uibutton1,
+            calcular,
             historico_tela
     ]))
     page.update()

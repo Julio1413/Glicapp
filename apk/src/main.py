@@ -12,6 +12,7 @@ def bem_vindo_glicapp(page):
 
 async def main (page= ft.Page):
     page.title = "Glicapp"
+    
     page.theme_mode = ft.ThemeMode.SYSTEM
     page.window.maximizable = True
     page.window.resizable = True
@@ -23,15 +24,15 @@ async def main (page= ft.Page):
     sistema = platform.system()
 
     if sistema == "Windows":
-        pasta_global = r'C:\CubePy\Glicapp'
+        pasta_global = r'C:\404Studios\Glicapp'
         os.makedirs(pasta_global, exist_ok=True)
     elif "ANDROID_BOOTLOGO" in os.environ or (sistema == "Linux" and "arm" in platform.uname().machine):
         pasta_global = os.getenv("FLET_APP_STORAGE_DATA")  # Pasta de dados do app no Android
     elif sistema == "Linux":
-        pasta_global = os.path.expanduser("~/Cubepy/glicapp")  # Diretório oculto no home do usuário
+        pasta_global = os.path.expanduser("~/404Studios/glicapp")  # Diretório oculto no home do usuário
         os.makedirs(pasta_global, exist_ok=True)
     else:
-        pasta_global = r'C:\CubePy\Glicapp'  # Valor padrão caso o sistema não seja identificado
+        pasta_global = r'C:\404Studios\Glicapp'  # Valor padrão caso o sistema não seja identificado
         os.makedirs(pasta_global, exist_ok=True)
     ferramentas._Pasta_Global = pasta_global
 

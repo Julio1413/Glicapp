@@ -5,8 +5,7 @@ from pages import configs, hipoe, graficos, relatorio, glicapp, info_nutri, ferr
 
 def inicial (page):
     page.clean()
-    page.route = "/"
-    pasta_global = ferramentas.pasta_global()
+    page.on_view_pop = lambda _: inicial(page) 
     page.floating_action_button = None
     bright_mode = ferramentas.ler_arquivo("bright_mode.txt", "0").strip()
     if not ferramentas.arquivo_existe("bright_mode.txt"):
@@ -45,14 +44,14 @@ def inicial (page):
     menu = [
         botoes_g("Controle do diabetes",ft.Icons.MEDICAL_INFORMATION_ROUNDED,lambda _:glicapp.glicapp(page)),
         botoes_g('Histórico de extremos',ft.Icons.LOCAL_FIRE_DEPARTMENT,lambda _:hipoe.hipoe(page)),
-        botoes_g('Gráficos de glicemia',ft.Icons.INSIGHTS,lambda _:graficos.graficos(page)),
+        botoes_g('Estatísticas',ft.Icons.INSIGHTS,lambda _:graficos.graficos(page)),
         botoes_g('Relatório de glicemia',ft.Icons.DESCRIPTION_ROUNDED,lambda _:relatorio.relatorio(page)),
         botoes_g('Buscar alimentos',ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,lambda _:info_nutri.info_nutri(page)),
     ]
     page.add(ft.Stack([
         ft.Column(scroll=ft.ScrollMode.HIDDEN, alignment=ft.MainAxisAlignment.START, width=page.width, controls=[
             ft.Container(expand=True, margin=15, content=ft.Column(controls=[
-                ft.Text("\n", size=27),
+                ft.Text("\n", size=32),
                 ft.GridView(
                     expand=True,
                     runs_count=7,

@@ -9,8 +9,8 @@ def info_nutri(page):
     page.add(ferramentas.header(titulo="Buscar alimentos",icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page))
     
      # Inputs
-    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT,border_radius=20)
-    input_quantidade = ft.TextField(label="Quantidade (g)", value="100", keyboard_type=ft.KeyboardType.NUMBER,border_radius=20)
+    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT,border_radius=32)
+    input_quantidade = ft.TextField(label="Quantidade (g)", value="100", keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
 
     btn_pesquisar = ft.ElevatedButton(content=ft.Text("Pesquisar"),icon=ft.Icons.SEARCH_ROUNDED)
 

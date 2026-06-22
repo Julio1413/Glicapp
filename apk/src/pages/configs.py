@@ -18,9 +18,9 @@ def configs(page):
                 return phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.NATIONAL)
             except Exception:
                 return None
-        nome_fill = ft.TextField(label='Seu nome', keyboard_type=ft.KeyboardType.TEXT, color=ft.Colors.BLACK,border_radius=20)
-        tel_fill = ft.TextField(label='Telefone', hint_text="(00) 00000-0000", keyboard_type=ft.KeyboardType.PHONE, color=ft.Colors.BLACK,border_radius=20)
-        email_fill = ft.TextField(label='E-mail', keyboard_type=ft.KeyboardType.EMAIL, color=ft.Colors.BLACK,border_radius=20)
+        nome_fill = ft.TextField(label='Seu nome', keyboard_type=ft.KeyboardType.TEXT, color=ft.Colors.BLACK,border_radius=32)
+        tel_fill = ft.TextField(label='Telefone', hint_text="(00) 00000-0000", keyboard_type=ft.KeyboardType.PHONE, color=ft.Colors.BLACK,border_radius=32)
+        email_fill = ft.TextField(label='E-mail', keyboard_type=ft.KeyboardType.EMAIL, color=ft.Colors.BLACK,border_radius=32)
 
         # Lê os dados salvos
         nome_fill.value = ferramentas.ler_arquivo("nome.txt", "")
@@ -65,7 +65,7 @@ def configs(page):
                                         blur=(15,15),
                                         scale=0.95,
                                         
-                                        border_radius=ft.BorderRadius.all(20),
+                                        border_radius=ft.BorderRadius.all(32),
                                         padding=10,
                                         alignment=ft.Alignment.TOP_CENTER,
                                         content=ft.Column(controls=[

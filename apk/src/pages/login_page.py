@@ -63,7 +63,7 @@ def login_page_1(page):
                             blur=(15,15),
                             bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
                             margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
-                            border_radius=ft.BorderRadius.all(20),
+                            border_radius=ft.BorderRadius.all(32),
                             expand=True,
                             height=370,
                             width=400,

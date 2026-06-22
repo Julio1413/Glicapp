@@ -224,7 +224,7 @@ def relatorio(page):
     
     #elementos da página
     
-    relt = ft.TextField(multiline=True,read_only=True,border_color=ft.Colors.TRANSPARENT,expand=True,border_radius=20)
+    relt = ft.TextField(multiline=True,read_only=True,border_color=ft.Colors.TRANSPARENT,expand=True,border_radius=32)
     
     #elementos adicionais
     def toggle_sheet(e):
