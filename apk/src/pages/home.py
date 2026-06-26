@@ -36,7 +36,7 @@ def inicial (page):
                 ft.Icon(icon=icon, size=100, color=icon_color),
                 ]),
             ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                ft.Text(texto, size=12, text_align=ft.TextAlign.CENTER)
+                ft.Text(texto, size=11, text_align=ft.TextAlign.CENTER)
                 ]),
         ])
         )

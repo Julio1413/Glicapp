@@ -1,20 +1,29 @@
 import flet as ft
-import requests
+import requests, random, time
 from pages import ferramentas, home
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
 def info_nutri(page):
     page.clean()
+    page.on_view_pop = lambda _: home.inicial(page) 
     progress_bar = ft.ProgressBar(visible=False,bgcolor=ft.Colors.BLUE)
     page.add(ferramentas.header(titulo="Buscar alimentos",icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page))
     
      # Inputs
-    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT,border_radius=32)
-    input_quantidade = ft.TextField(label="Quantidade (g)", value="100", keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
+    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT,border_radius=32,width=page.width*0.78, on_submit=lambda e: pesquisar(e))
+    input_quantidade = ft.TextField(label="Quantidade (g)", value="100", keyboard_type=ft.KeyboardType.NUMBER,border_radius=32,width=page.width)
 
-    btn_pesquisar = ft.ElevatedButton(content=ft.Text("Pesquisar"),icon=ft.Icons.SEARCH_ROUNDED)
 
-    resultados = ft.ListView(expand=True, spacing=8, padding=10, auto_scroll=False)
+    # Container estilo histórico para exibir resultados
+    resultados = ft.Container(
+        bgcolor=ft.Colors.TRANSPARENT,
+        border_radius=32,
+        border=ft.Border.all(1, ft.Colors.BLACK_87),
+        padding=10,
+        expand=True,
+        width=page.width,
+        content=ft.Column(controls=[], spacing=2, scroll=ft.ScrollMode.AUTO),
+    )
 
     atribuicao = ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
             ft.Text(
@@ -28,8 +37,16 @@ def info_nutri(page):
         )
 
     ])
-    def pesquisar(e):
+
+    
+    def view_pop(e):
         progress_bar.visible = True
+        page.update()
+
+
+    def pesquisar(e):
+        view_pop(None)
+        page.update()
         nome = input_alimento.value.strip()
         page.update()
         try:
@@ -39,12 +56,11 @@ def info_nutri(page):
         except ValueError:
             quantidade = 100.0  # padrão
 
-        resultados.controls.clear()
+        # limpar resultados (conteúdo do Column)
+        resultados.content.controls.clear()
 
         if not nome:
-            resultados.controls.append(
-                ft.Text("Por favor, insira o nome do alimento.", color=ft.Colors.RED)
-            )
+            page.show_dialog(ft.SnackBar(ft.Text("Por favor, insira o nome do alimento."), open=True, bgcolor=ft.Colors.RED))
             progress_bar.visible= False
             input_alimento.value=''
             page.update()
@@ -55,17 +71,15 @@ def info_nutri(page):
             "search_simple": 1,
             "action": "process",
             "json": 1,
-            "page_size": 20,
+            "page_size": 10,
         }
-
+    
         try:
-            r = requests.get(API_URL, params=params, timeout=10,headers={"User-Agent": "Glicapp/1.0 (+https://glicapp.com)"})
+            r = requests.get(API_URL, params=params, timeout=10,headers={"User-Agent": f'{random.randint(1000,999999999999999999999)}'})
             r.raise_for_status()
             data = r.json()
         except Exception as err:
-            resultados.controls.append(
-                ft.Text(f"Erro ao consultar a API: {err}", color=ft.Colors.RED)
-            )
+            page.show_dialog(ft.SnackBar(ft.Text(f"Erro ao consultar a API: {err}"), open=True, bgcolor=ft.Colors.RED))
             progress_bar.visible= False
             input_alimento.value=''
             page.update()
@@ -73,9 +87,7 @@ def info_nutri(page):
 
         produtos = data.get("products", [])
         if not produtos:
-            resultados.controls.append(
-                ft.Text("Nenhum resultado encontrado.", color=ft.Colors.RED)
-            )
+            page.show_dialog(ft.SnackBar(ft.Text("Nenhum alimento encontrado."), open=True, bgcolor=ft.Colors.RED))
             progress_bar.visible= False
             input_alimento.value=''
             page.update()
@@ -98,32 +110,43 @@ def info_nutri(page):
             proteina = f"{proteina_100g * fator:.2f} g" if proteina_100g else "N/D"
             gordura = f"{gordura_100g * fator:.2f} g" if gordura_100g else "N/D"
 
-            item_text = (
-                f"{nome_prod} - {marca}\n"
-                f"  Energia: {energia} | Carboidratos: {carbo} | Proteínas: {proteina} | Gorduras: {gordura}"
-            )
+    
 
-
-            resultados.controls.append(
-                ft.Container(opacity=0.5,
-                    content=ft.Text(item_text, size=12,selectable=True,color=ferramentas.brightness_text(page)),
-                    padding=ft.Padding.all(6),
-                    bgcolor=ft.Colors.GREY,
-                    border_radius=ft.BorderRadius.all(8),
+            resultados.content.controls.append(
+                ft.Container(
+                    bgcolor=ft.Colors.TRANSPARENT,
+                    width=page.width,
+                    border_radius=15,
+                    margin=ft.Margin.only(bottom=10),
+                    padding=ft.Padding.all(10),
+                    content=ft.Column(spacing=2, controls=[
+                        ft.Text(f"{nome_prod}", selectable=True, weight=ft.FontWeight.BOLD,size=15),
+                        ft.Text(f"Marca: {marca}", selectable=True),
+                        ft.Text(f'Energia: {energia}', selectable=True),
+                        ft.Text(f'Carboidratos: {carbo}', selectable=True),
+                        ft.Text(f'Proteínas: {proteina}', selectable=True),
+                        ft.Text(f'Gorduras: {gordura}', selectable=True),
+                        ft.Divider(),
+                    ])
                 )
             )
         progress_bar.visible= False
         input_alimento.value=''
         page.update()
 
-    btn_pesquisar.on_click = pesquisar
 
     # Layout principal
     page.add(ferramentas.container(page=page,controles=[
         progress_bar,
-        input_alimento,
+        ft.Row(
+            spacing=1,
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            controls=[
+                input_alimento,
+                ft.IconButton(icon=ft.Icons.SEARCH_ROUNDED, on_click=pesquisar,tooltip="Pesquisar",icon_color=ferramentas.brightness(page),bgcolor=page.bgcolor,icon_size=30),
+            ]
+        ),
         input_quantidade,
-        btn_pesquisar,
         resultados,
         atribuicao,
     ]))

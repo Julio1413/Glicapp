@@ -15,7 +15,7 @@ def hipoe(page):
     # Campo de histórico (defina antes de usá-lo em outras funções)
     historico_tela = ft.Container(
         bgcolor=ft.Colors.TRANSPARENT,
-        border_radius=32,border=ft.Border.all(1, ft.Colors.BLACK),
+        border_radius=32,border=ft.Border.all(1, ft.Colors.BLACK_87),
         padding=10,
         expand=True,width=page.width,
         content=ft.Column(controls=[],spacing=2,scroll=ft.ScrollMode.AUTO)
@@ -97,7 +97,7 @@ def hipoe(page):
 
     #campos de entrada
     taxa_hipoe = ft.TextField(label="Taxa (mg/dL)", keyboard_type=ft.KeyboardType.NUMBER,width=page.width,border_radius=32)
-    obs = ft.TextField(label="Observação",width=page.width,border_radius=32, keyboard_type=ft.KeyboardType.TEXT_MULTILINE, multiline=True, height=100)
+    obs = ft.TextField(label="Observação",width=page.width,border_radius=32, keyboard_type=ft.KeyboardType.TEXT, multiline=True, height=100)
 
     linehipoe1 = ft.Column(controls=[taxa_hipoe, obs])
 

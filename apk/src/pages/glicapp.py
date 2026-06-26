@@ -26,7 +26,7 @@ def glicapp(page, insulina_calculada=None):
     # Campo de histórico (defina antes de usá-lo em outras funções)
     historico_tela = ft.Container(
         bgcolor=ft.Colors.TRANSPARENT,
-        border_radius=32,border=ft.Border.all(1, ft.Colors.BLACK),
+        border_radius=32,border=ft.Border.all(1, ft.Colors.BLACK_87),
         padding=10,
         expand=True,width=page.width,
         content=ft.Column(controls=[],spacing=2,scroll=ft.ScrollMode.AUTO)

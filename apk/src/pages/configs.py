@@ -151,7 +151,7 @@ def configs(page):
         page.update()
 
     bright_options = ft.CupertinoSlidingSegmentedButton(
-        width=page.width,
+        width=page.width,height=50,
         selected_index=0,
         on_change=definir_tema,thumb_color=ft.Colors.BLUE_700,
         controls=[
@@ -161,23 +161,26 @@ def configs(page):
         ],
     )
     bright_options.selected_index = int(ferramentas.ler_arquivo("bright_mode.txt", "0"))
-        
-    def abrir_termos():
-        page.launch_url("https://sites.google.com/view/cubepy/nossos-apps/glicapp/termos-de-uso-e-pol%C3%ADtica-de-privacidade-glicapp")
-        page.update()
+    
+
+    #Tratamento do token do Gemini
+    if ferramentas.arquivo_existe("token_ia.txt"):token = ferramentas.ler_arquivo("token_ia.txt")
+    else:token = None
+    token_ia = ft.TextField(label=f'Token do Gemini', label_style=ft.TextStyle(color=ft.Colors.PRIMARY, size=16, weight=ft.FontWeight.W_500),
+                            value=token, bgcolor=ft.Colors.SURFACE_CONTAINER,
+                            width=page.width, height=50,
+                            password=True, can_reveal_password=True,
+                            border_radius=32,
+                            focused_border_color=ft.Colors.TRANSPARENT,border_color=ft.Colors.TRANSPARENT,
+                            on_submit=lambda e: ferramentas.criar_arquivo("token_ia.txt", token_ia.value.strip())
+                            )
+ 
     #construção da página
     page.add(ft.Column(expand=True,spacing=10,controls=[
         bright_options,
-        ft.Divider(height=0.5),
-        ft.ElevatedButton(content=ft.Text('Cor de fundo'),icon=ft.Icons.COLOR_LENS_ROUNDED,width=page.width,on_click=color_config),
-        ft.Divider(height=0.5),
-        ft.ElevatedButton(content=ft.Text('Editar dados'),icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados),
-        ft.Divider(height=0.5),
+        token_ia,
+        ft.ElevatedButton(content=ft.Text('Cor de fundo',size=16),icon=ft.Icons.COLOR_LENS_ROUNDED,width=page.width,on_click=color_config,height=50),
+        ft.ElevatedButton(content=ft.Text('Editar dados',size=16),icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados,height=50),
         
-        #termos de uso e privacidade
-        ft.Column(alignment=ft.MainAxisAlignment.END,expand=True,controls=[
-            ft.ElevatedButton(content=ft.Text('Termos de uso e política de privacidade'),icon=ft.Icons.LOCK_ROUNDED,width=page.width,on_click=lambda _:abrir_termos(),style=ft.ButtonStyle(color=ft.Colors.WHITE70,bgcolor=ft.Colors.TRANSPARENT )),
-            ft.Text('\n',size=1)
-        ])
     ]))
     page.update()
