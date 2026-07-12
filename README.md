@@ -31,7 +31,7 @@ Glicapp é um aplicativo desenvolvido para auxiliar pessoas com diabetes no moni
 - `src/assets/`: Imagens e ícones utilizados na interface.
 - `src/phonenumbers/`: Biblioteca para manipulação e validação de números de telefone.
 - `src/segno/`: Biblioteca para geração de QR Codes.
-- `src/reportlab.zip`: Biblioteca para geração de PDFs.
+- `fpdf2`: Biblioteca para geração de PDFs.
 - `apk/build/apk/`: Arquivos APK gerados para distribuição do app em Android.
 - `pyproject.toml`: Configuração do projeto Python.
 
@@ -48,7 +48,7 @@ Glicapp é um aplicativo desenvolvido para auxiliar pessoas com diabetes no moni
 
 - **Python**: Licença PSF (Python Software Foundation License)
 - **Flet**: Apache License 2.0
-- **ReportLab**: BSD License
+- **FPDF2**: BSD License
 - **Segno**: MIT License
 - **phonenumbers**: Apache License 2.0
 - **Outras bibliotecas**: Consulte os arquivos de licença individuais nas respectivas pastas.
@@ -66,7 +66,7 @@ O Glicapp utiliza a API USDA FoodData Central para obter dados nutricionais deta
 
 - **Python**: Linguagem principal do projeto, responsável pela lógica e integração das funcionalidades.
 - **Flet**: Framework para desenvolvimento da interface gráfica multiplataforma.
-- **ReportLab**: Geração de relatórios em PDF.
+- **FPDF2**: Geração de relatórios em PDF.
 - **Segno**: Criação de QR Codes para compartilhamento de informações.
 - **phonenumbers**: Validação e manipulação de números de telefone.
 
@@ -78,6 +78,6 @@ O Glicapp utiliza a API USDA FoodData Central para obter dados nutricionais deta
 
   - [USDA FoodData Central](https://fdc.nal.usda.gov/)
   - [Flet Framework](https://flet.dev/)
-  - [ReportLab](https://www.reportlab.com/)
+  - [FPDF2](https://pyfpdf.github.io/fpdf2/)
   - [Segno](https://segno.readthedocs.io/)
   - [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers)

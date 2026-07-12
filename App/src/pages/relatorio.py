@@ -1,21 +1,83 @@
 import flet as ft
 import datetime as dt
-import os, segno,requests
+import os
+import shutil
+import subprocess
+import segno
+import requests
 from pages import home, ferramentas
-from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, NextPageTemplate, PageBreak,Image
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import cm
-from reportlab.lib.enums import TA_CENTER
+from fpdf import FPDF
+from fpdf.enums import XPos, YPos
+
+
+class RelatorioPDF(FPDF):
+    def __init__(self):
+        super().__init__(orientation="P", unit="mm", format="A4")
+        self.set_auto_page_break(auto=True, margin=15)
+        self.set_margins(20, 20, 20)
+        fonte_regular, fonte_bold = self._resolver_fontes()
+        if fonte_regular and fonte_bold:
+            self.add_font("Glicapp", "", fonte_regular)
+            self.add_font("Glicapp", "B", fonte_bold)
+            self._font_family = "Glicapp"
+        else:
+            self._font_family = "Helvetica"
+
+    @staticmethod
+    def _resolver_fontes():
+        candidatos = [
+            (
+                "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf",
+                "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
+            ),
+            (
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            ),
+            (
+                "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+                "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+            ),
+            (
+                r"C:\\Windows\\Fonts\\arial.ttf",
+                r"C:\\Windows\\Fonts\\arialbd.ttf",
+            ),
+            (
+                r"C:\\Windows\\Fonts\\segoeui.ttf",
+                r"C:\\Windows\\Fonts\\segoeuib.ttf",
+            ),
+        ]
+
+        if shutil.which("fc-match"):
+            for familia in ("DejaVu Sans", "Arial", "Segoe UI"):
+                try:
+                    regular = subprocess.run(
+                        ["fc-match", "-f", "%{file}\\n", familia],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    ).stdout.strip()
+                    bold = subprocess.run(
+                        ["fc-match", "-f", "%{file}\\n", f"{familia}:style=Bold"],
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    ).stdout.strip()
+                    if regular and bold and os.path.exists(regular) and os.path.exists(bold):
+                        return regular, bold
+                except Exception:
+                    pass
+
+        for regular, bold in candidatos:
+            if os.path.exists(regular) and os.path.exists(bold):
+                return regular, bold
+
+        return None, None
+
+
 def relatorio(page):
     pasta_global = ferramentas.pasta_global()
     page.clean()
-
-    fonte_texto = 10
-    fonte_titulo = 13
-    fonte_titulo_capa = 30
-    numero_colunas = 3
-    espaco_entre_colunas = 0.6 * cm
 
     def salvar_pdf(e):
         try:
@@ -37,126 +99,60 @@ def relatorio(page):
             #gerar pdf
             data_nasc = f"{dia}/{mes}/{ano}"
             caminho_pdf = ferramentas.caminho_arquivo("relatorio_glicemia.pdf")
+            pdf = RelatorioPDF()
+            pdf.set_title("Relatório de Glicemia")
+            pdf.set_author("Glicapp")
+            pdf.set_creator("Glicapp")
 
-            # =======================
-            # Estilos
-            # =======================
-            styles = getSampleStyleSheet()
+            def escrever_multilinha(texto, alinhamento="L", altura=6):
+                pdf.multi_cell(0, altura, texto, align=alinhamento)
 
-            normal = ParagraphStyle(
-                name="NormalCustom",
-                parent=styles["Normal"],
-                fontSize=fonte_texto
+            # Capa
+            pdf.add_page()
+            pdf.set_font(pdf._font_family, "B", 24)
+            pdf.ln(45)
+            pdf.cell(0, 12, "Relatório de Glicemia", align="C", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+            pdf.ln(110)
+            pdf.set_font(pdf._font_family, "", 11)
+            escrever_multilinha(f"Nome: {nome}")
+            escrever_multilinha(f"E-mail: {email}")
+            escrever_multilinha(f"Telefone: {telefone}")
+            escrever_multilinha(f"Data de nascimento: {data_nasc}")
+            escrever_multilinha(
+                f"Relatório gerado por Glicapp em: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}"
             )
 
-            titulo_capa_style = ParagraphStyle(
-                name="TituloCapa",
-                parent=styles["Title"],
-                alignment=TA_CENTER,
-                fontSize=fonte_titulo_capa,
-                spaceAfter=20
-            )
-
-            titulo_secao_style = ParagraphStyle(
-                name="TituloSecao",
-                parent=styles["Heading2"],
-                fontSize=fonte_titulo,
-                spaceAfter=12
-            )
-
-            footer_style = ParagraphStyle(
-                name="Footer",
-                parent=styles["Normal"],
-                fontSize=fonte_texto,
-                spaceBefore=2
-            )
-
-            # =======================
-            # Documento
-            # =======================
-            pdf = BaseDocTemplate(
-                caminho_pdf,
-                pagesize=A4,
-                leftmargin=2 * cm,
-                rightmargin=2 * cm,
-                topmargin=2 * cm,
-                bottommargin=2 * cm
-            )
-
-            # Frame de página cheia (capa)
-            frame_full = Frame(pdf.leftmargin, pdf.bottommargin, pdf.width, pdf.height, id='frame_full')
-
-            # Colunas dinâmicas
-            col_width = (pdf.width - (espaco_entre_colunas * (numero_colunas - 1))) / numero_colunas
-            col_frames = [
-                Frame(
-                    pdf.leftmargin + (col_width + espaco_entre_colunas) * i,
-                    pdf.bottommargin,
-                    col_width,
-                    pdf.height,
-                    id=f'col{i+1}'
-                )
-                for i in range(numero_colunas)
-            ]
-
-            # Templates
-            template_capa = PageTemplate(id='pagina_capa', frames=[frame_full])
-            template_colunas = PageTemplate(id='paginas_colunas', frames=col_frames)
-
-            pdf.addPageTemplates([template_capa, template_colunas])
-
-            # =======================
-            # Conteúdo
-            # =======================
-            conteudo = []
-
-            # ----------- Capa -----------
-            conteudo.append(Spacer(1, 9 * cm))
-            conteudo.append(Paragraph("Relatório de Glicemia", titulo_capa_style))
-            conteudo.append(Spacer(1, 7 * cm))
-            conteudo.append(Paragraph(f"\n \n \n \n \n", titulo_capa_style))
-
-            # Rodapé da capa
-            conteudo.append(Paragraph(f"Nome: {nome}", footer_style))
-            conteudo.append(Paragraph(f"E-mail: {email}", footer_style))
-            conteudo.append(Paragraph(f"Telefone: {telefone}", footer_style))
-            conteudo.append(Paragraph(f"Data de nascimento: {data_nasc}", footer_style))
-            conteudo.append(Paragraph(f"Relatório gerado por Glicapp em: {dt.datetime.now().strftime('%d/%m/%Y %H:%M:%S')}", footer_style))
-
-            #adicionar gráfico
-            
-
-            # ----------- Histórico em colunas -----------
-            
-            conteudo.append(NextPageTemplate('paginas_colunas'))
-            conteudo.append(PageBreak())
-            conteudo.append(Paragraph("Histórico de Glicemia:", titulo_secao_style))
-            conteudo.append(Paragraph(f"Média glicêmica: {sum(rates)//len(rates) if rates else 0}", footer_style))
-            conteudo.append(Paragraph(f"Taxas registradas: {len(rates)}", footer_style))
-            conteudo.append(Spacer(1, 6))
+            # Histórico
+            pdf.add_page()
+            pdf.set_font(pdf._font_family, "B", 14)
+            pdf.cell(0, 8, "Histórico de Glicemia:", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+            pdf.set_font(pdf._font_family, "", 10)
+            escrever_multilinha(f"Média glicêmica: {sum(rates)//len(rates) if rates else 0}")
+            escrever_multilinha(f"Taxas registradas: {len(rates)}")
+            pdf.ln(2)
 
             blocos = [b.strip() for b in historico.strip().split("----------") if b.strip()]
             for bloco in blocos:
                 for linha in bloco.splitlines():
-                    conteudo.append(Paragraph(linha, normal))
-                conteudo.append(Spacer(1, 10))
+                    escrever_multilinha(linha)
+                pdf.ln(2)
 
-            # ----------- Nova página para Hipoglicemias -----------
+            # Histórico de extremos
             if ferramentas.arquivo_existe("historico_hipoe.txt"):
                 historico_hipoe = ferramentas.ler_arquivo("historico_hipoe.txt", "").strip()
-                conteudo.append(NextPageTemplate('paginas_colunas'))
-                conteudo.append(PageBreak())
-                conteudo.append(Paragraph("Histórico de Hipoglicemias e Hiperglicemias:", titulo_secao_style))
-                conteudo.append(Spacer(1, 6))
+                pdf.add_page()
+                pdf.set_font(pdf._font_family, "B", 14)
+                pdf.cell(0, 8, "Histórico de Hipoglicemias e Hiperglicemias:", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+                pdf.set_font(pdf._font_family, "", 10)
+                pdf.ln(2)
 
                 blocos_hipoe = [b.strip() for b in historico_hipoe.strip().split("----------") if b.strip()]
                 for bloco in blocos_hipoe:
                     for linha in bloco.splitlines():
-                        conteudo.append(Paragraph(linha, normal))
-                    conteudo.append(Spacer(1, 10))
+                        escrever_multilinha(linha)
+                    pdf.ln(2)
 
-            
-            pdf.build(conteudo)
+            pdf.output(caminho_pdf)
 
             # Upload para Gofile
             with open(caminho_pdf, "rb") as f:
@@ -169,10 +165,14 @@ def relatorio(page):
                 qr = segno.make_qr(link)
                 qr.save(ferramentas.caminho_arquivo("qrcode_relatorio.png"), scale=20)
                 page.show_dialog(ft.SnackBar(ft.Text("PDF gerado com sucesso!"), bgcolor=ft.Colors.GREEN, open=True))
-                def copy_link(e):
-                    page.set_clipboard(link)
-                    page.show_dialog(ft.SnackBar(ft.Text('Texto copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
-                    page.update()    
+                async def copy_link(e):
+                    await ft.Clipboard().set(link)
+                    page.show_dialog(ft.SnackBar(ft.Text('Link copiado para área de transferência!'),open=True,bgcolor=ft.Colors.GREEN))
+                    page.update()
+
+                async def abrir_pdf(e):
+                    await ft.UrlLauncher().launch_url(ft.Url(url=link, target=ft.UrlTarget.BLANK))
+
                 #alert dialog
                 dialogo = ferramentas.dialog(
                     page=page,
@@ -185,8 +185,8 @@ def relatorio(page):
                                                 ft.Image(src=ferramentas.caminho_arquivo("qrcode_relatorio.png"), width=150, height=150),
                             ]),
                             ft.Divider(height=1),
-                            ft.ElevatedButton(width=400,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=lambda _: page.launch_url(link)),
-                            ft.ElevatedButton(width=400,text='Copiar link',icon=ft.Icons.COPY,on_click=lambda _: copy_link(e)),
+                            ft.ElevatedButton(width=400,text='Abrir PDF',icon=ft.Icons.OPEN_IN_NEW_ROUNDED,on_click=abrir_pdf),
+                            ft.ElevatedButton(width=400,text='Copiar link',icon=ft.Icons.COPY,on_click=copy_link),
                     ]
                 )
                 page.show_dialog(dialogo)

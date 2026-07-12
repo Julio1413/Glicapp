@@ -29,8 +29,13 @@ def login_page_1(page):
     page.bgcolor = ft.Colors.LIGHT_BLUE
 
     def confirmar (e):
-        def abrir_termos():
-            page.launch_url("https://sites.google.com/view/cubepy/nossos-apps/glicapp/termos-de-uso-e-política-de-privacidade-glicapp")
+        async def abrir_termos(e):
+            await ft.UrlLauncher().launch_url(
+                ft.Url(
+                    url="https://sites.google.com/view/cubepy/nossos-apps/glicapp/termos-de-uso-e-política-de-privacidade-glicapp",
+                    target=ft.UrlTarget.BLANK,
+                )
+            )
             page.update()
         def cancelar(e):
             dialog.open = False
@@ -81,7 +86,7 @@ def login_page_1(page):
                                     
                                     ft.Text('Ao continuar, você concorda com as política de uso e privacidade do Glicapp.',size=15,weight=ft.FontWeight.BOLD),
                                     ft.Column(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[
-                                        ft.Row(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[ft.ElevatedButton(style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=15)),content=ft.Text('Política de uso e privacidade'),icon=ft.Icons.LOCK_ROUNDED,height = 100,on_click= lambda _:abrir_termos())]),
+                                        ft.Row(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[ft.ElevatedButton(style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=15)),content=ft.Text('Política de uso e privacidade'),icon=ft.Icons.LOCK_ROUNDED,height = 100,on_click=abrir_termos)]),
                                         ]),
                                     
                                     ft.Divider(height=1),
@@ -153,4 +158,3 @@ def login_page_1(page):
         aviso, 
         linebtn       
     ]))
-

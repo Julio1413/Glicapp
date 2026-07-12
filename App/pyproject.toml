@@ -1,0 +1,35 @@
+[project]
+name = "Glicapp"
+version = "0.5.2"
+description = ""
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Error 404"}
+]
+dependencies = [
+    "flet>=0.85.3",
+    "flet_charts>=0.85.3",
+    "fpdf2==2.8.7",
+    "requests==2.32.4",
+    "segno==1.6.6",
+    "pygal==3.0.5",
+    "cairosvg==2.8.2",
+]
+
+[dependency-groups]
+dev = [
+    "flet-cli>=0.85.3",
+    "flet-desktop>=0.85.3",
+    "flet-web>=0.85.3",
+]
+
+[tool.flet]
+desktop_flavor = "light"    # Change to "full" to use flet-audio and flet-video
+org = "com.e404Sudios"
+product = "Glicapp"
+company = "404 Studios"
+copyright = "Copyright (C) 2026 by 404 Studios"
+
+[tool.flet.app]
+path = "src"

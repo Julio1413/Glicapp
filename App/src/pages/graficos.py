@@ -1,43 +1,30 @@
 import json
 import flet as ft
 import flet_charts as fc
-from google.genai import Client
+import requests
 from pages import home, ferramentas
 import asyncio
 
-# Cliente Gemini singleton global - evita destruição por garbage collection
-_gemini_client = None
+GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent"
 
 
-def get_client():
-    """Retorna o cliente singleton Gemini, criando-o apenas uma vez se necessário."""
-    global _gemini_client
-    
-    if _gemini_client is not None:
-        return _gemini_client
-    
+def get_api_key():
+    """Lê a chave da API usada nas chamadas REST do Gemini."""
     if ferramentas.arquivo_existe('token_ia.txt'):
         api_key = ferramentas.ler_arquivo('token_ia.txt', '').strip()
         if api_key:
-            try:
-                _gemini_client = Client(api_key=api_key)
-                print('[GEMINI] Cliente criado com sucesso')
-                return _gemini_client
-            except Exception as e:
-                print(f'[GEMINI] Erro ao criar cliente: {e}')
-                return None
-    
+            return api_key
     print('[GEMINI] Token não encontrado')
     return None
 
 
 def graficos(page):
     """Página de estatísticas com análise IA de dados glicêmicos."""
-    
-    client = get_client()
-    if client is None:
+
+    api_key = get_api_key()
+    if api_key is None:
         snack = ft.SnackBar(
-            ft.Text('Chave de API não encontrada! Adicione uma nas configurações!'),
+            ft.Text('Chave da API não encontrada! Adicione uma nas configurações!'),
             bgcolor=ft.Colors.RED
         )
         page.show_dialog(snack)
@@ -179,40 +166,73 @@ def graficos(page):
             """
 
     async def gerar_texto(prompt):
-        """Gera análise usando Gemini API de forma assíncrona com cliente reutilizável."""
+        """Gera análise usando a API REST do Gemini via requests."""
         try:
-            print('[GEMINI] Iniciando geração de texto...')
-            print(f'[GEMINI] Estado do cliente: {client is not None}')
-            
-            if client is None:
-                md_response.value = 'Cliente não disponível.'
-                page.update()
-                return
-            
-            # Executar em thread para não bloquear UI
-            response = await asyncio.to_thread(
-                client.models.generate_content,
-                model='gemini-3.1-flash-lite',
-                contents=prompt
-            )
-            
-            if response and hasattr(response, 'text') and response.text:
+            print('[GEMINI] Iniciando geração de texto via REST...')
+
+            payload = {
+                "contents": [
+                    {
+                        "role": "user",
+                        "parts": [
+                            {
+                                "text": prompt
+                            }
+                        ]
+                    }
+                ]
+            }
+
+            def post_request():
+                return requests.post(
+                    GEMINI_API_URL,
+                    headers={
+                        "x-goog-api-key": api_key,
+                        "Content-Type": "application/json",
+                    },
+                    json=payload,
+                    timeout=60,
+                )
+
+            response = await asyncio.to_thread(post_request)
+            if not response.ok:
+                detalhe_erro = response.text.strip()
+                raise RuntimeError(
+                    f'API Gemini retornou HTTP {response.status_code}'
+                    + (f': {detalhe_erro[:300]}' if detalhe_erro else '')
+                )
+
+            try:
+                data = response.json()
+            except ValueError:
+                raise RuntimeError(f'Resposta inválida da API REST: {response.text[:300]}')
+
+            resposta_texto = ""
+            candidates = data.get("candidates", [])
+            if candidates:
+                content = candidates[0].get("content", {})
+                parts = content.get("parts", [])
+                if parts:
+                    textos = [part.get("text", "") for part in parts if isinstance(part, dict)]
+                    resposta_texto = "".join(textos).strip()
+
+            if resposta_texto:
                 md_response.value = ''
                 page.update()
-                for char in response.text:
+                for char in resposta_texto:
                     md_response.value += char
                     page.update()
                     await asyncio.sleep(0.01)
                 print('[GEMINI] Análise gerada com sucesso')
             else:
-                md_response.value = 'Erro: Resposta vazia da API'
-                print('[GEMINI] Resposta vazia ou sem atributo text')
+                md_response.value = 'Erro: Resposta vazia da API REST'
+                print('[GEMINI] Resposta vazia da API REST')
             
             page.update()
             
         except Exception as e:
             error_msg = str(e)
-            print(f'[GEMINI] Erro ao gerar texto: {error_msg}')
+            print(f'[GEMINI] Erro ao gerar texto via REST: {error_msg}')
             md_response.value = f'Erro ao gerar análise: {error_msg}'
             
             page.snack_bar = ft.SnackBar(
@@ -288,7 +308,7 @@ def graficos(page):
         coluna_principal.controls = [vg, media_text, quantidade_text, chart, markdown_container]
         page.update()
 
-        print('[GRAPH] Gerando prompt e iniciando IA...')
+        print('[GRAPH] Gerando prompt e iniciando API REST...')
         prompt = build_prompt(records)
         asyncio.create_task(gerar_texto(prompt))
 

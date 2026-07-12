@@ -163,10 +163,10 @@ def configs(page):
     bright_options.selected_index = int(ferramentas.ler_arquivo("bright_mode.txt", "0"))
     
 
-    #Tratamento do token do Gemini
+    # Tratamento do token da API Gemini REST
     if ferramentas.arquivo_existe("token_ia.txt"):token = ferramentas.ler_arquivo("token_ia.txt")
     else:token = None
-    token_ia = ft.TextField(label=f'Token do Gemini', label_style=ft.TextStyle(color=ft.Colors.PRIMARY, size=16, weight=ft.FontWeight.W_500),
+    token_ia = ft.TextField(label=f'Token da API Gemini', label_style=ft.TextStyle(color=ft.Colors.PRIMARY, size=16, weight=ft.FontWeight.W_500),
                             value=token, bgcolor=ft.Colors.SURFACE_CONTAINER,
                             width=page.width, height=50,
                             password=True, can_reveal_password=True,

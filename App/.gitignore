@@ -8,12 +8,11 @@ __pycache__/
 
 # Distribution / packaging
 .Python
+build/
 develop-eggs/
+dist/
 downloads/
 eggs/
-.hash/
-flutter/
-site-packages/
 .eggs/
 lib/
 lib64/
