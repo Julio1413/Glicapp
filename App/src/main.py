@@ -3,6 +3,7 @@ import os, platform
 from pages import ferramentas,home,login_page
 
 
+
 #paginas de boas vindas
 def bem_vindo_glicapp(page):
     home.inicial(page)

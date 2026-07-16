@@ -1,5 +1,6 @@
 from pages import home
 import flet as ft, os, platform
+import json
 # padding geral da ui
 
 _Pasta_Global = None
@@ -54,6 +55,10 @@ def ler_arquivo(nome: str, default=None):
             with open(caminho, "r", encoding="utf-8") as f:
                 return f.read()
     return default
+
+def ler_json(nome:str):
+    return json.loads(ler_arquivo(nome))
+
 
 def deletar_arquivo(nome:str):
     if _Pasta_Global:
