@@ -340,7 +340,7 @@ def relatorio(page):
             if destino:
                 import shutil
                 shutil.copy(caminho_pdf, destino)
-                page.open(ft.SnackBar(ft.Text(f"Salvo em: {destino}")))
+                page.show_dialog(ft.SnackBar(ft.Text(f"Salvo em: {destino}"),bgcolor=ft.Colors.GREEN))
             page.update()
         page.run_task(compartilhar, caminho_saida)
         print(f"Relatório Glicêmico gerado com sucesso!\n{caminho_saida}")
