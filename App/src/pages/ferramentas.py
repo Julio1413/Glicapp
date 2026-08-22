@@ -73,44 +73,41 @@ def arquivo_existe(nome: str):
 
 
 #ferramentas de interface (header e container)
-def header( 
-            titulo,
-            icone,
-            page,
-            destino=home.inicial,
-            icone_btn=ft.Icons.ARROW_BACK_IOS_ROUNDED,
-           ):
+ 
+def header(
+    titulo,
+    icone,
+    page,
+    destino="/",                       # <- agora é string de rota, não função
+    icone_btn=ft.Icons.ARROW_BACK_IOS_ROUNDED,
+):
     return ft.Column(controls=[ft.Container(height=90,
         content=ft.Container(alignment=ft.Alignment.BOTTOM_CENTER,
-            padding=ft.Padding.only(left=padding(), right=padding(),bottom=10),
-            blur=(10,10),
+            padding=ft.Padding.only(left=padding(), right=padding(), bottom=10),
+            blur=(10, 10),
             content=ft.Row(
                 controls=[
                     ft.IconButton(
                         icon_color=ft.Colors.WHITE,
                         icon=icone_btn,
-                        on_click=lambda _:destino(page),
+                        on_click=lambda _: page.navigate(destino),   # <- única mudança real
                         icon_size=25,
                     ),
-                    ft.Text(
-                        value=titulo,
-                        color=ft.Colors.WHITE,
-                        size=20,
-                        weight=ft.FontWeight.BOLD,
-                    ),
-                    ft.Icon(icon=icone, color=ft.Colors.WHITE,size=30),
+                    ft.Text(value=titulo, color=ft.Colors.WHITE, size=20, weight=ft.FontWeight.BOLD),
+                    ft.Icon(icon=icone, color=ft.Colors.WHITE, size=30),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
             height=50,
         ),
     ),
-    ft.Text(f'\n',size=1)
+    ft.Text(f'\n', size=1)
                                ])
 
 
 def container(page,
               controles=[],
+              scroll='none'
               ):
     return ft.Container(
             expand=True,
@@ -120,6 +117,7 @@ def container(page,
             bgcolor=brightness(page),
             alignment=ft.Alignment.CENTER,
             content=ft.Column(
+                scroll=scroll,
                 alignment=ft.MainAxisAlignment.START,
                 controls=controles
             )

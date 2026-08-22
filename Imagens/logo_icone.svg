@@ -1,0 +1,27 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fundoAzul" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E75D6"/>
+      <stop offset="100%" stop-color="#0F4C9C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Círculo azul: símbolo mundial de conscientização sobre diabetes -->
+  <circle cx="256" cy="256" r="240" fill="url(#fundoAzul)"/>
+
+  <!-- Gota de glicose em branco -->
+  <path d="M256,118
+           C314,214 360,268 360,322
+           A104,104 0 1,1 152,322
+           C152,268 198,214 256,118
+           Z"
+        fill="#FFFFFF"/>
+
+  <!-- Linha de pulso/glicemia cruzando a gota -->
+  <polyline points="180,322 224,322 246,268 276,368 300,322 336,322"
+            fill="none"
+            stroke="#2FA84F"
+            stroke-width="15"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+</svg>

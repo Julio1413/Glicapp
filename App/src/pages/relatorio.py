@@ -2,10 +2,15 @@ import flet as ft
 from flet.controls.services.share import Share
 
 from pages import ferramentas, home
-import io,json, os, matplotlib, statistics
+import json, os, statistics
 from datetime import datetime
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+
+from reportlab.graphics.shapes import Drawing, Line, String, Rect
+from reportlab.graphics.charts.lineplots import LinePlot
+from reportlab.graphics.charts.textlabels import Label
+from reportlab.platypus import Flowable
+from reportlab.lib import colors
+ 
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
@@ -36,50 +41,124 @@ CINZA_CLARO = colors.Color(0.6, 0.6, 0.6)
 FUNDO_CABECALHO_TABELA = colors.Color(0.9, 0.9, 0.95)
 
 
+
 def _gerar_grafico_variacao(taxas, rotulos, media, largura_pt):
     """
-    Gera um gráfico de linha da variação glicêmica com matplotlib e retorna
-    um Flowable Image (reportlab) pronto para ser inserido na story.
-
-    Inclui uma faixa de referência (70–180 mg/dL) e uma linha pontilhada
-    marcando a média das taxas.
+    Versão sem matplotlib -- 100% reportlab.graphics (Python puro).
+    Mesma assinatura e mesmo comportamento visual da função original:
+    linha de variação, faixa de referência 70-180 mg/dL e linha pontilhada
+    da média. Retorna um Flowable pronto pra entrar direto na `story`.
     """
-    largura_pol = largura_pt / 72.0  # pontos -> polegadas
+    largura_pol = largura_pt / 72.0
     altura_pol = largura_pol * 0.45
-
-    fig, ax = plt.subplots(figsize=(largura_pol, altura_pol), dpi=150)
-
-    eixo_x = list(range(1, len(taxas) + 1))
-    ax.plot(eixo_x, taxas, marker="o", markersize=4, linewidth=1.6, color="#1A4D99", zorder=3)
-
-    ## Faixa de referência de glicemia considerada dentro da meta (70-180 mg/dL)
-    ax.axhspan(70, 180, color="#2E7D32", alpha=0.08, zorder=1)
-
-    ## Linha pontilhada com a média
+    altura_pt = largura_pt * (altura_pol / largura_pol)  # == largura_pt * 0.45
+ 
+    MARGEM_ESQ = 40
+    MARGEM_DIR = 15
+    MARGEM_SUP = 10
+    MARGEM_INF = 34  # espaço pros rótulos do eixo x (rotacionados)
+ 
+    area_x = MARGEM_ESQ
+    area_y = MARGEM_INF
+    area_largura = largura_pt - MARGEM_ESQ - MARGEM_DIR
+    area_altura = altura_pt - MARGEM_SUP - MARGEM_INF
+ 
+    desenho = Drawing(largura_pt, altura_pt)
+ 
+    if not taxas:
+        desenho.add(String(largura_pt / 2, altura_pt / 2,
+                            "Sem dados para exibir", fontSize=9,
+                            fillColor=colors.Color(0.5, 0.5, 0.5),
+                            textAnchor="middle"))
+        return desenho
+ 
+    y_min = min(50, min(taxas) - 15)
+    y_max = max(200, max(taxas) + 15)
+ 
+    def y_para_pixel(valor):
+        proporcao = (valor - y_min) / (y_max - y_min)
+        return area_y + proporcao * area_altura
+ 
+    def x_para_pixel(indice):
+        if len(taxas) == 1:
+            return area_x + area_largura / 2
+        return area_x + (indice / (len(taxas) - 1)) * area_largura
+ 
+    # -------- faixa de referência 70-180 mg/dL (fundo verde clarinho) --------
+    y_70 = y_para_pixel(max(70, y_min))
+    y_180 = y_para_pixel(min(180, y_max))
+    desenho.add(Rect(
+        area_x, y_70, area_largura, max(y_180 - y_70, 0),
+        fillColor=colors.Color(0.18, 0.49, 0.20, alpha=0.08),
+        strokeColor=None,
+    ))
+ 
+    # -------- grade horizontal + rótulos do eixo y --------
+    passo_y = 20
+    valor_grade = (int(y_min) // passo_y) * passo_y
+    while valor_grade <= y_max:
+        y = y_para_pixel(valor_grade)
+        desenho.add(Line(area_x, y, area_x + area_largura, y,
+                          strokeColor=colors.Color(0.87, 0.87, 0.87), strokeWidth=0.5))
+        desenho.add(String(area_x - 6, y - 2.5, str(valor_grade), fontSize=6.5,
+                            textAnchor="end", fillColor=colors.Color(0.3, 0.3, 0.3)))
+        valor_grade += passo_y
+ 
+    # -------- linha da variação glicêmica --------
+    pontos = [(x_para_pixel(i), y_para_pixel(v)) for i, v in enumerate(taxas)]
+    for (x1, y1), (x2, y2) in zip(pontos, pontos[1:]):
+        desenho.add(Line(x1, y1, x2, y2,
+                          strokeColor=colors.HexColor("#1A4D99"), strokeWidth=1.6))
+    for x, y in pontos:
+        desenho.add(Rect(x - 1.5, y - 1.5, 3, 3, fillColor=colors.HexColor("#1A4D99"), strokeColor=None))
+ 
+    # -------- linha pontilhada da média --------
     if media is not None:
-        ax.axhline(media, color="#B45309", linestyle="--", linewidth=1.2, zorder=2, label=f"Média: {media:.1f} mg/dL")
-        ax.legend(loc="upper right", fontsize=8, frameon=False)
-
-    ax.set_ylabel("Taxa (mg/dL)", fontsize=9)
-    ax.set_xticks(eixo_x)
-    ax.set_xticklabels(rotulos, rotation=40, ha="right", fontsize=7)
-    ax.tick_params(axis="y", labelsize=8)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.grid(axis="y", color="#dddddd", linewidth=0.6, zorder=0)
-    fig.tight_layout()
-
-    buffer = io.BytesIO()
-    fig.savefig(buffer, format="png")
-    plt.close(fig)
-    buffer.seek(0)
-
-    altura_pt = largura_pt * (altura_pol / largura_pol)
-    return Image(buffer, width=largura_pt, height=altura_pt)
+        y_media = y_para_pixel(media)
+        desenho.add(Line(
+            area_x, y_media, area_x + area_largura, y_media,
+            strokeColor=colors.HexColor("#B45309"), strokeWidth=1.2,
+            strokeDashArray=[4, 3],
+        ))
+        desenho.add(String(
+            area_x + area_largura, y_media + 4,
+            f"Média: {media:.1f} mg/dL", fontSize=8,
+            textAnchor="end", fillColor=colors.HexColor("#B45309"),
+        ))
+ 
+    # -------- rótulos do eixo x (rotacionados, como no original) --------
+    passo_rotulo = max(1, len(rotulos) // 10)  # evita poluir com muitos rótulos
+    for i, rotulo in enumerate(rotulos):
+        if i % passo_rotulo != 0 and i != len(rotulos) - 1:
+            continue
+        x = x_para_pixel(i)
+        etiqueta = Label()
+        etiqueta.setText(rotulo)
+        etiqueta.fontSize = 6
+        etiqueta.angle = 40
+        etiqueta.x = x
+        etiqueta.y = area_y - 8
+        etiqueta.textAnchor = "end"
+        etiqueta.fillColor = colors.Color(0.3, 0.3, 0.3)
+        desenho.add(etiqueta)
+ 
+    # -------- eixo y (rótulo vertical) --------
+    rotulo_eixo_y = Label()
+    rotulo_eixo_y.setText("Taxa (mg/dL)")
+    rotulo_eixo_y.fontSize = 7
+    rotulo_eixo_y.angle = 90
+    rotulo_eixo_y.x = 10
+    rotulo_eixo_y.y = area_y + area_altura / 2
+    rotulo_eixo_y.textAnchor = "middle"
+    rotulo_eixo_y.fillColor = colors.Color(0.2, 0.2, 0.2)
+    desenho.add(rotulo_eixo_y)
+ 
+    return desenho
 
 
 
 def relatorio(page):
+    file_picker = ft.FilePicker()
    
     #gerar pdf
     def gerar_relatorio_glicemico(
@@ -331,22 +410,48 @@ def relatorio(page):
 
 
         async def compartilhar(caminho_saida):
+            import platform
             caminho_pdf = caminho_saida
+            sistema = platform.system()
 
-            destino = await ft.FilePicker().save_file(
-                file_name="relatorio_glicemia.pdf",
-                allowed_extensions=["pdf"],
-            )
-            if destino:
-                import shutil
-                shutil.copy(caminho_pdf, destino)
-                page.show_dialog(ft.SnackBar(ft.Text(f"Salvo em: {destino}"),bgcolor=ft.Colors.GREEN))
+            if sistema == "Linux" or sistema == "Windows":
+                file_picker = ft.FilePicker()
+                destino = await file_picker.save_file(
+                    file_name="relatorio_glicemia.pdf",
+                    allowed_extensions=["pdf"],
+                )
+                
+                if destino:
+                    import shutil
+                    shutil.copy(caminho_pdf, destino)
+                    page.show_dialog(ft.SnackBar(ft.Text(f"Salvo em: {destino}"),bgcolor=ft.Colors.GREEN))
+            else:
+                
+                share = ft.Share()
+    
+                resultado = await share.share_files(
+                    files=[
+                        ft.ShareFile.from_path(
+                            caminho_pdf,
+                            name="Relatorio_Glicemico.pdf"
+                        )
+                    ],
+                    title="Compartilhar relatório",
+                    text="Relatório glicêmico do Glicapp",
+                )
+    
+                print(f"Compartilhamento: {resultado.status}")
             page.update()
+
+            
+
         page.run_task(compartilhar, caminho_saida)
+
+
+
         print(f"Relatório Glicêmico gerado com sucesso!\n{caminho_saida}")
         return caminho_saida
 
-    page.clean()
     #Carregar elementos da aba inicial
     def CarregarRelatorio():
         historico_variavel = ferramentas.ler_json('historico.json')
@@ -383,44 +488,52 @@ def relatorio(page):
             
         
         return historico_tela
-    
-    page.add(ferramentas.header(page=page,titulo='Relatório de Glicemia', icone=ft.Icons.DESCRIPTION_ROUNDED))
+
 
 
     #Travar caso não exista histórico
     if not ferramentas.arquivo_existe('historico.json'):
+        conteudo_relatorio = [
+            ferramentas.container(page=page,controles=[ft.Text('Histórico não encontrado ou excluído!')])
+        ]
         page.show_dialog(ft.SnackBar(ft.Text('Histórico não encontrado ou excluído!'),bgcolor=ft.Colors.RED))
-        page.add(ferramentas.container(page=page,controles=[ft.Text('Histórico não encontrado ou excluído!')]))
-        return
-    
-
-    #Construção d a página
-    page.add(
-        ferramentas.container(
-            page=page,
-            controles=[
-                ft.Column(
-                    expand=True,
-                    alignment=ft.MainAxisAlignment.START,
-                    controls=[CarregarRelatorio()]
-                    ),
-                ft.ElevatedButton(
-                    on_click=lambda _:gerar_relatorio_glicemico(
-                        nome=ferramentas.ler_arquivo('nome.txt').strip(),
-                        data_nascimento=f'{ferramentas.ler_arquivo("dia_nascimento.txt").strip()}/{ferramentas.ler_arquivo("mes_nascimento.txt").strip()}/{ferramentas.ler_arquivo("ano_nascimento.txt").strip()}',   
-                        email=ferramentas.ler_arquivo('email.txt').strip(),
-                        telefone=ferramentas.ler_arquivo('telefone.txt').strip(),
-                        dados_json=os.path.join(ferramentas._Pasta_Global, 'historico.json'),
-                        caminho_saida=os.path.join(ferramentas._Pasta_Global, 'Relatorio_Glicemico.pdf')
-                    ),
-                    content=ft.Row(
-                        alignment=ft.MainAxisAlignment.CENTER,
-                        controls=[
-                            ft.Icon(icon=ft.Icons.DESCRIPTION_ROUNDED,color=ferramentas.brightness_text(page)),
-                            ft.Text('Gerar relatório em PDF', weight=ft.FontWeight.BOLD,color=ferramentas.brightness_text(page))
-                        ]
+    else:
+        conteudo_relatorio = [
+                ferramentas.header(page=page,titulo='Relatório de Glicemia', icone=ft.Icons.DESCRIPTION_ROUNDED),
+                ferramentas.container(
+                page=page,
+                controles=[
+                    ft.Column(
+                        expand=True,
+                        alignment=ft.MainAxisAlignment.START,
+                        controls=[CarregarRelatorio()]
+                        ),
+                    ft.ElevatedButton(
+                        on_click=lambda _:gerar_relatorio_glicemico(
+                            nome=ferramentas.ler_arquivo('nome.txt').strip(),
+                            data_nascimento=f'{ferramentas.ler_arquivo("dia_nascimento.txt").strip()}/{ferramentas.ler_arquivo("mes_nascimento.txt").strip()}/{ferramentas.ler_arquivo("ano_nascimento.txt").strip()}',   
+                            email=ferramentas.ler_arquivo('email.txt').strip(),
+                            telefone=ferramentas.ler_arquivo('telefone.txt').strip(),
+                            dados_json=os.path.join(ferramentas._Pasta_Global, 'historico.json'),
+                            caminho_saida=os.path.join(ferramentas._Pasta_Global, 'Relatorio_Glicemico.pdf')
+                        ),
+                        content=ft.Row(
+                            alignment=ft.MainAxisAlignment.CENTER,
+                            controls=[
+                                ft.Icon(icon=ft.Icons.DESCRIPTION_ROUNDED,color=ferramentas.brightness_text(page)),
+                                ft.Text('Gerar relatório em PDF', weight=ft.FontWeight.BOLD,color=ferramentas.brightness_text(page))
+                            ]
+                        )
                     )
-                )
-            ]
+                ]
+            )
+        ]    
+
+
+    page.views.append(
+        ft.View(
+            route="/relatorio",
+            services=[file_picker],
+            controls=conteudo_relatorio
         )
     )

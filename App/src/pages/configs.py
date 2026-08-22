@@ -1,10 +1,51 @@
 import flet as ft
 import os, phonenumbers, re
-from pages import home, ferramentas
+from pages import ferramentas
+def logs (page):
+    texto_logs = ft.Text(
+        value="Carregando logs...",
+        selectable=True,
+        size=14
+    )
+    
+    async def carregar_logs():
+        try:
+            arquivo_log = await ft.StoragePaths().get_console_log_filename()
 
+            if arquivo_log and os.path.isfile(arquivo_log):
+                with open(
+                    arquivo_log,
+                    "r",
+                    encoding="utf-8",
+                    errors="replace"
+                ) as arquivo:
+                    texto_logs.value = arquivo.read() or "Nenhum log encontrado."
+            else:
+                texto_logs.value = (
+                    "Os logs do console não estão disponíveis "
+                    "nesta plataforma."
+                )
+
+        except Exception as erro:
+            texto_logs.value = f"Erro ao carregar logs: {erro}"
+
+        page.update()
+        
+
+    page.views.append(
+        ft.View(
+            route='/configuracoes/logs',
+            controls=[
+                ferramentas.header(titulo='Logs',icone=ft.Icons.CODE_ROUNDED,page=page),
+                ferramentas.container(page=page,controles=[
+                    texto_logs
+                ])
+            ]            
+        )
+    )
+    page.run_task(carregar_logs)
 def configs(page):
     pasta_global = ferramentas.pasta_global()
-    page.clean()
     #configuração de edição de dados
     def editar_dados(_):
         def validar_e_formatar_telefone(numero):
@@ -135,7 +176,7 @@ def configs(page):
         page.show_dialog(dlg)
         page.update()
         
-    page.add(ferramentas.header(titulo='Configurações',icone=ft.Icons.SETTINGS,page=page))
+
     
     def definir_tema(e):
         selected_index = e.control.selected_index
@@ -176,11 +217,25 @@ def configs(page):
                             )
  
     #construção da página
-    page.add(ft.Column(expand=True,spacing=10,controls=[
-        bright_options,
-        token_ia,
-        ft.ElevatedButton(content=ft.Text('Cor de fundo',size=16),icon=ft.Icons.COLOR_LENS_ROUNDED,width=page.width,on_click=color_config,height=50),
-        ft.ElevatedButton(content=ft.Text('Editar dados',size=16),icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados,height=50),
-        
-    ]))
+    
+
+
+    page.views.append(
+        ft.View(
+            route='/configuracoes',
+            controls=[
+                ferramentas.header(titulo='Configurações',icone=ft.Icons.SETTINGS,page=page),
+                ft.Column(expand=True,spacing=10,controls=[
+                bright_options,
+                token_ia,
+                ft.ElevatedButton(content=ft.Text('Cor de fundo',size=16),icon=ft.Icons.COLOR_LENS_ROUNDED,width=page.width,on_click=color_config,height=50),
+                ft.ElevatedButton(content=ft.Text('Editar dados',size=16),icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados,height=50),
+                ft.ElevatedButton(content=ft.Text('Conferir logs',size=16),icon=ft.Icons.CODE_ROUNDED,width=page.width,on_click=lambda _: page.go('/configuracoes/logs'),height=50),
+                
+                    ]
+                )
+            ]
+
+        )
+    )
     page.update()

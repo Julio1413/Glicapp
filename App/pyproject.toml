@@ -14,7 +14,6 @@ dependencies = [
     "segno==1.6.6",
     "pygal==3.0.5",
     "cairosvg==2.8.2",
-    "matplotlib==3.10.9",
     "reportlab==4.5.1",
 ]
 
@@ -39,3 +38,15 @@ path = "src"
 app = true
 packages = false
 cleanup = true
+
+[tool.flet.splash]
+android = true
+ios = true
+web = true
+
+[tool.flet.boot_screen.flet]
+spinner_size = 34
+text_color_light = "#5A6B7A"
+text_color_dark = "#5A6B7A"
+startup_message = "Carregando…"
+fade_out_duration = 300

@@ -4,9 +4,7 @@ from pages import configs, hipoe, graficos, relatorio, glicapp, info_nutri, ferr
 
 
 def inicial (page):
-    page.clean()
-    page.on_view_pop = lambda _: inicial(page) 
-    page.floating_action_button = None
+
     bright_mode = ferramentas.ler_arquivo("bright_mode.txt", "0").strip()
     if not ferramentas.arquivo_existe("bright_mode.txt"):
         ferramentas.criar_arquivo("bright_mode.txt", "0")
@@ -24,7 +22,6 @@ def inicial (page):
         page.theme_mode = ft.ThemeMode.LIGHT
         icon_color = ft.Colors.BLACK
 
-    page.update()
     
     def botoes_g(texto,icon,funcao):
         return ft.ElevatedButton(
@@ -42,28 +39,39 @@ def inicial (page):
         )
     
     menu = [
-        botoes_g("Controle do diabetes",ft.Icons.MEDICAL_INFORMATION_ROUNDED,lambda _:glicapp.glicapp(page)),
-        botoes_g('Histórico de extremos',ft.Icons.LOCAL_FIRE_DEPARTMENT,lambda _:hipoe.hipoe(page)),
-        botoes_g('Estatísticas',ft.Icons.INSIGHTS,lambda _:graficos.graficos(page)),
-        botoes_g('Relatório de glicemia',ft.Icons.DESCRIPTION_ROUNDED,lambda _:relatorio.relatorio(page)),
-        botoes_g('Buscar alimentos',ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,lambda _:info_nutri.info_nutri(page)),
+        botoes_g("Controle do diabetes", ft.Icons.MEDICAL_INFORMATION_ROUNDED, lambda _: page.go("/controle")),
+        botoes_g('Histórico de extremos', ft.Icons.LOCAL_FIRE_DEPARTMENT, lambda _: page.go("/extremos")),
+        botoes_g('Estatísticas', ft.Icons.INSIGHTS, lambda _: page.go("/estatisticas")),
+        botoes_g('Relatório de glicemia', ft.Icons.DESCRIPTION_ROUNDED, lambda _: page.go("/relatorio")),
+        botoes_g('Buscar alimentos', ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED, lambda _: page.navigate("/alimentos")),
     ]
-    page.add(ft.Stack([
-        ft.Column(scroll=ft.ScrollMode.HIDDEN, alignment=ft.MainAxisAlignment.START, width=page.width, controls=[
-            ft.Container(expand=True, margin=15, content=ft.Column(controls=[
-                ft.Text("\n", size=32),
-                ft.GridView(
-                    expand=True,
-                    runs_count=7,
-                    max_extent=250,
-                    child_aspect_ratio=1,
-                    spacing=20,
-                    run_spacing=20,
-                    controls=menu
-                )
-            ]))
-        ]),
-        ferramentas.header(titulo="Glicapp", icone=ft.Icons.HOME_ROUNDED, page=page, destino=configs.configs,icone_btn=ft.Icons.SETTINGS_ROUNDED)
+    page.views.append(
+        ft.View(
+            bgcolor=ft.Colors.TRANSPARENT,
+            route='/',
+            controls=[
+                ft.Stack([
+                    ft.Column(scroll=ft.ScrollMode.HIDDEN, alignment=ft.MainAxisAlignment.START, width=page.width, controls=[
+                        ft.Container(expand=True, margin=15, content=ft.Column(controls=[
+                        ft.Text("\n", size=32),
+                        ft.GridView(
+                            expand=True,
+                            runs_count=7,
+                            max_extent=250,
+                            child_aspect_ratio=1,
+                            spacing=20,
+                            run_spacing=20,
+                            controls=menu
+                        )
+                    ]))
+                ]),
+                ferramentas.header(titulo="Glicapp", icone=ft.Icons.HOME_ROUNDED, page=page, destino='/configuracoes',icone_btn=ft.Icons.SETTINGS_ROUNDED)
 
-    ], expand=True))
+            ], width=page.width, height=page.height)
+        ]
+    ))
 
+    
+    arquivo_cor = "page_bgcolor.txt"
+    cor_pagina = ferramentas.ler_arquivo(arquivo_cor).strip()
+    page.views[-1].bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)

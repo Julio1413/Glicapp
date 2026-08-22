@@ -26,7 +26,7 @@ def validar_e_formatar_telefone(numero):
         return None
 
 def login_page_1(page):
-    page.bgcolor = ft.Colors.LIGHT_BLUE
+
 
     def confirmar (e):
         async def abrir_termos(e):
@@ -46,11 +46,13 @@ def login_page_1(page):
             email = email_fill.value.strip()
             cancelar(e)
             if not all([nome, telefone, email]):
-                page.add(ft.SnackBar(ft.Text("Preencha todos os campos obrigatórios!"), open=True, bgcolor=ft.Colors.RED))
+                page.overlay.append(ft.SnackBar(ft.Text("Preencha todos os campos obrigatórios!"), open=True, bgcolor=ft.Colors.RED))
+                page.update()
             else:
                 telefone_formatado = validar_e_formatar_telefone(telefone)
                 if not re.fullmatch(r"[A-Za-zÀ-ÿ\s]{2,}", nome) or not re.fullmatch(r"[^@]+@[^@]+\.[^@]+", email) or telefone_formatado is None:
-                    page.add(ft.SnackBar(ft.Text("Preencha todos os dados corretamente!"), open=True, bgcolor=ft.Colors.RED))
+                    page.overlay.append(ft.SnackBar(ft.Text("Preencha todos os dados corretamente!"), open=True, bgcolor=ft.Colors.RED))
+                    page.update()
                 else:
                     ferramentas.criar_arquivo("nome.txt", nome)
                     ferramentas.criar_arquivo("telefone.txt", telefone_formatado)
@@ -60,7 +62,7 @@ def login_page_1(page):
                     ferramentas.criar_arquivo("ano_nascimento.txt", ano_n.value)
 
                     home.inicial(page)
-                    page.add(ft.SnackBar(ft.Text("Bem-vindo(a) ao Glicapp!"), open=True, bgcolor=ft.Colors.GREEN))
+                    page.overlay.append(ft.SnackBar(ft.Text("Bem-vindo(a) ao Glicapp!"), open=True, bgcolor=ft.Colors.GREEN))
         # Configuração do pop-up
         
         dialog = ft.AlertDialog(bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
@@ -147,14 +149,28 @@ def login_page_1(page):
     linebtn = ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[prosseguir_btn])
     
     #construção da página
-    page.add(header,ft.Text('\n',size=5))
-    page.add(ferramentas.container(page=page,controles=[
-        ft.Text('  Seus dados serão salvos localmente.',size=15,weight=ft.FontWeight.BOLD),
-        nome_fill,
-        email_fill,
-        tel_fill,
-        ft.Text('  Data de nascimento.',size=15,weight=ft.FontWeight.BOLD),
-        data_fill,
-        aviso, 
-        linebtn       
-    ]))
+    
+    arquivo_cor = "page_bgcolor.txt"
+    cor_pagina = ferramentas.ler_arquivo(arquivo_cor).strip()
+    page.views.append(
+        ft.View(
+            route='/login',
+            bgcolor=getattr(ft.Colors, cor_pagina, ft.Colors.BLACK),
+            controls=[
+                header,
+                ft.Text('\n',size=5),
+                ferramentas.container(page=page,controles=[
+                ft.Text('  Seus dados serão salvos localmente.',size=15,weight=ft.FontWeight.BOLD),
+                nome_fill,
+                email_fill,
+                tel_fill,
+                ft.Text('  Data de nascimento.',size=15,weight=ft.FontWeight.BOLD),
+                data_fill,
+                aviso, 
+                linebtn       
+                    ]
+                )
+            ]
+        )
+    )
+

@@ -3,11 +3,46 @@ import os
 import datetime as dt
 from pages import home ,ferramentas
 import json
+def informacoes(page):
+    def info_bloco(titulo, texto):
+        return ft.Container(
+            bgcolor=ft.Colors.TRANSPARENT,
+            border_radius=32,
+            border=ft.Border.all(1, ft.Colors.BLACK_87),
+            padding=10,
+            content=ft.Column(
+                controls=[
+                    ft.Text(titulo, size=20, weight=ft.FontWeight.BOLD),
+                    ft.Text(texto, size=15),
+                ]
+            )
+        )
 
 
+    page.views.append(
+        ft.View(
+            route='/controle/informacoes',
+            controls=[
+                ferramentas.header(titulo="Informações do Glicapp",icone=ft.Icons.INFO,destino='/controle',page=page),
+                ferramentas.container(
+                    page=page,
+                    scroll='auto',
+                    controles=[
+                        info_bloco("Meta", "É o valor de glicose usado como referência pelo Glicapp nos cálculos. Ele representa o nível que você deseja alcançar."),
+                        info_bloco("FSI", "O FSI mostra quanto 1 unidade de insulina pode reduzir sua glicose. Por exemplo, um FSI de 50 significa que 1 unidade pode reduzir aproximadamente 50 mg/dL."),
+                        info_bloco("RIC", "O RIC mostra quantos gramas de carboidrato são cobertos por 1 unidade de insulina. Por exemplo, um RIC de 10 significa que 1 unidade cobre aproximadamente 10 g de carboidratos."),
+                        info_bloco("Taxa", "A taxa indica a quantidade de insulina basal administrada por hora, quando esse dado for utilizado. Ela é mais relevante para quem utiliza bomba de insulina."),
+                        info_bloco("Carboidratos", "É a quantidade total de carboidratos consumida em uma refeição. O Glicapp utiliza esse valor junto ao RIC para estimar a insulina necessária para os carboidratos."),
+                        info_bloco("Meta", "É o valor de glicose usado como referência pelo Glicapp nos cálculos. Ele representa o nível que você deseja alcançar."),
+                        info_bloco("Como esses dados trabalham juntos", "O Glicapp utiliza sua glicose atual, meta, FSI, RIC e carboidratos ingeridos para realizar os cálculos. Assim, você consegue entender de onde vem cada valor apresentado no controle."),
+                    ]
+                )
+            ]
+        )
+    )
 
-def glicapp(page, insulina_calculada=None):
-    page.clean()        
+
+def glicapp(page):
     pasta_global = ferramentas.pasta_global()
     #ler informações de login
     nome_variavel = ferramentas.ler_arquivo("nome.txt") or ""
@@ -19,9 +54,6 @@ def glicapp(page, insulina_calculada=None):
         ferramentas.criar_arquivo("historico.json", json.dumps(historico_variavel, indent=4), metodo='w')
 
     
-    #container da ui superior
-    page.add(ferramentas.header(titulo="Controle do diabetes",icone=ft.Icons.BLOODTYPE_ROUNDED,page=page))
-    
     
     # Campo de histórico (defina antes de usá-lo em outras funções)
     historico_tela = ft.Container(
@@ -31,29 +63,37 @@ def glicapp(page, insulina_calculada=None):
         expand=True,width=page.width,
         content=ft.Column(controls=[],spacing=2,scroll=ft.ScrollMode.AUTO)
     )
-
-    for registro in historico_variavel:
-        historico_tela.content.controls.append(
-            ft.Container(
-                bgcolor=ft.Colors.TRANSPARENT,
-                width=page.width,
-                border_radius=15,
-                margin=ft.Margin.only(bottom=10),
-                padding=ft.Padding.all(10),
-                content=ft.Column(
-                    spacing=2,
-                    controls=[
-                        ft.Text(f"{registro['data'].strip()}",selectable=True,weight=ft.FontWeight.BOLD),
-                        ft.Text(f"Taxa: {registro['taxa']} mg/dL",selectable=True,),
-                        ft.Text(f"Carboidratos: {registro['carboidratos']} g",selectable=True,),
-                        ft.Text(f"Insulina calculada: {registro['insulina calculada']} U",selectable=True,),
-                        ft.Text(f"Observação: {registro['observação']}",selectable=True,),
-                        ft.Divider(),
-                    ]
+    def carregar_historico():
+        historico_tela.content.controls.clear()
+        page.update()
+        for registro in historico_variavel:
+            historico_tela.content.controls.append(
+                ft.Container(
+                    bgcolor=ft.Colors.TRANSPARENT,
+                    width=page.width,
+                    border_radius=15,
+                    margin=ft.Margin.only(bottom=10),
+                    padding=ft.Padding.all(10),
+                    content=ft.Column(
+                        spacing=2,
+                        controls=[
+                            ft.Text(f"{registro['data'].strip()}",selectable=True,weight=ft.FontWeight.BOLD),
+                            ft.Text(f"Taxa: {registro['taxa']} mg/dL",selectable=True,),
+                            ft.Text(f"Carboidratos: {registro['carboidratos']} g",selectable=True,),
+                            ft.Text(f"Insulina calculada: {registro['insulina calculada']} U",selectable=True,),
+                            ft.Text(f"Observação: {registro['observação']}",selectable=True,),
+                            ft.Divider(),
+                        ]
+                    )
                 )
             )
-        )
+        page.update()
+    carregar_historico()
+
+    
+    
         
+    
     
     # Função para carregar os valores de RIC, FSI e META, caso existam
     def carregar_RIC_FSI_META():
@@ -87,12 +127,15 @@ def glicapp(page, insulina_calculada=None):
             meta1 = float(meta.value)
 
             # Realizar cálculo de insulina
-            if taxa1 >= meta1:
+            if taxa1 >= meta1+fsi1:
                 insu = ((taxa1 - meta1) / fsi1) + (carb1 / ric1)
             else:
                 insu = carb1 / ric1
 
-
+            result.value = f'{insu:.1f}'
+            taxa.value = ""
+            carb.value = ""
+            obs.value = ""
             # Atualizar o resultado
             novo_registro = {
                 "data": data,
@@ -109,15 +152,15 @@ def glicapp(page, insulina_calculada=None):
 
             # Salvar a data e a taxa em um arquivo separado para o banco de dados
             ferramentas.criar_arquivo("base_historico.txt", f"{int(taxa1)}\n", metodo='a')
+            carregar_historico()
             
         except ValueError:
-            result.value = "Erro: Valores inválidos"
+            result.value = "Valores inválidos!"
             return
 
         
         
-        glicapp(page, insulina_calculada=f"{insu:.1f}")  # Atualiza a página para refletir as mudanças
-        page.update()  # Atualiza a interface da página
+        page.views[-1].update()  # Atualiza a interface da página
 
     # Função para excluir o histórico
     
@@ -129,10 +172,16 @@ def glicapp(page, insulina_calculada=None):
             if ferramentas.arquivo_existe("historico.json"):
                 ferramentas.deletar_arquivo("historico.json")
                 ferramentas.deletar_arquivo("base_historico.txt")
+            historico_variavel.clear()
+            ferramentas.criar_arquivo("historico.json", json.dumps(historico_variavel, indent=4), metodo='w')
+            historico_tela.content.controls.clear()
             page.show_dialog(ft.SnackBar(ft.Text("Histórico excluído com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
             dialogo.open = False
             sheet.open = False
-            glicapp(page)
+            try:
+                carregar_historico()
+            except Exception as ex:
+                print(f"Erro ao carregar histórico: {ex}")
             page.update()
 
         # Configuração do pop-up
@@ -163,16 +212,14 @@ def glicapp(page, insulina_calculada=None):
     fsi = ft.TextField(label="FSI", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
     ric = ft.TextField(label="RIC", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
     meta = ft.TextField(label="Meta", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
-    result = ft.TextField(label="Unidades de insulina", value=insulina_calculada, height=50,expand=True, read_only=True,border_radius=32)
-    obs = ft.TextField(label="Observações", value="", height=50,multiline=True, keyboard_type=ft.KeyboardType.TEXT,text_size=15,width=page.width,border_radius=32)
+    result = ft.TextField(label="Unidades de insulina", height=50,expand=True, read_only=True,border_radius=32)
+    obs = ft.TextField(label="Observações", value="", height=50, keyboard_type=ft.KeyboardType.TEXT,text_size=15,width=page.width,border_radius=32)
     carregar_RIC_FSI_META()
 
-    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo,height=50)
+    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo,width=page.width,height=obs.height)
     
     def toggle_sheet(e):
-        if ferramentas.arquivo_existe("historico.json"): sheet.open = not sheet.open
-        
-        else: page.show_dialog(ft.SnackBar(ft.Text("Histórico não encontrado ou excluído!"), open=True,bgcolor=ft.Colors.RED))
+        sheet.open = not sheet.open
         page.update()
     sheet = ft.CupertinoBottomSheet(
         ft.CupertinoActionSheet(
@@ -187,22 +234,33 @@ def glicapp(page, insulina_calculada=None):
                                     ft.Text("Apagar histórico", text_align=ft.TextAlign.CENTER, expand=True)]),
                     on_click=lambda e: confirmar_exclusao(e),
                 ),
-    
-                
+                ft.CupertinoActionSheetAction(
+                    content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
+                                    [ft.Icon(icon=ft.Icons.INFO),
+                                    ft.Text("Informações", text_align=ft.TextAlign.CENTER, expand=True)]),
+                    on_click=lambda e: page.go('/controle/informacoes'),
+                ),
             ],
         )
     )
 
     page.overlay.append(sheet)
-    page.floating_action_button = ft.FloatingActionButton(on_click=toggle_sheet, icon=ft.Icons.BUILD_ROUNDED,bgcolor=page.bgcolor)
     
-    # Definir cor do container com base no brilho do sistema
-    page.add(ferramentas.container(page=page,controles=[
-            ft.Row(controls=[taxa, carb]),
-            ft.Row(controls=[fsi, ric]),
-            ft.Row(controls=[meta, result]),            
-            obs,
-            calcular,
-            historico_tela
-    ]))
+    page.views.append(
+        ft.View(
+            route='/controle',
+            floating_action_button = ft.FloatingActionButton(on_click=toggle_sheet, icon=ft.Icons.BUILD_ROUNDED,bgcolor=page.bgcolor),
+            controls=[
+                ferramentas.header(titulo="Controle do diabetes",icone=ft.Icons.BLOODTYPE_ROUNDED,page=page),
+                    ferramentas.container(page=page,controles=[
+                        ft.Row(controls=[taxa, carb]),
+                        ft.Row(controls=[fsi, ric]),
+                        ft.Row(controls=[meta, result]),            
+                        obs,
+                        calcular,
+                        historico_tela
+                ])
+            ]
+        )
+    )
     page.update()

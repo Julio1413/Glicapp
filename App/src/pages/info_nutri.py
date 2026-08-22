@@ -1,13 +1,23 @@
 import flet as ft
 import requests, random, time
 from pages import ferramentas, home
+import json
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
 def info_nutri(page):
-    page.clean()
+
+
+    if ferramentas.arquivo_existe("refeicoes.json"):
+        refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json")) 
+    else:
+        refeicoes = []
+        ferramentas.criar_arquivo("refeicoes.json", json.dumps(refeicoes, indent=4), metodo='w')
+
+
+
+
     page.on_view_pop = lambda _: home.inicial(page) 
     progress_bar = ft.ProgressBar(visible=False,bgcolor=ft.Colors.BLUE)
-    page.add(ferramentas.header(titulo="Buscar alimentos",icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page))
     
      # Inputs
     input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT,border_radius=32,width=page.width*0.78, on_submit=lambda e: pesquisar(e))
@@ -135,20 +145,33 @@ def info_nutri(page):
         page.update()
 
 
-    # Layout principal
-    page.add(ferramentas.container(page=page,controles=[
-        progress_bar,
-        ft.Row(
-            spacing=1,
-            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+    page.views.append(
+        ft.View(
+            route='/alimentos',
             controls=[
-                input_alimento,
-                ft.IconButton(icon=ft.Icons.SEARCH_ROUNDED, on_click=pesquisar,tooltip="Pesquisar",icon_color=ferramentas.brightness(page),bgcolor=page.bgcolor,icon_size=30),
+                ferramentas.header(titulo="Buscar alimentos",icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page),
+                ferramentas.container(page=page,controles=[
+                progress_bar,
+                ft.Row(
+                    spacing=1,
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    controls=[
+                        input_alimento,
+                        ft.IconButton(icon=ft.Icons.SEARCH_ROUNDED, on_click=pesquisar,tooltip="Pesquisar",icon_color=ferramentas.brightness(page),bgcolor=page.views[-1].bgcolor,icon_size=30),
+                    ]
+                ),
+                input_quantidade,
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    controls=[
+                        ft.ElevatedButton('Histórico de refeições',icon=ft.Icons.HISTORY_ROUNDED)
+                    ]
+                ),
+                resultados,
+                atribuicao,
+            ])
             ]
-        ),
-        input_quantidade,
-        resultados,
-        atribuicao,
-    ]))
+        )
+    )
     
     page.update()

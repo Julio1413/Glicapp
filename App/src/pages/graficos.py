@@ -69,7 +69,6 @@ def graficos(page):
         return records
 
     def build_prompt(records):
-        """Constrói o prompt para análise estatística com regras específicas."""
         json_payload = json.dumps(records, ensure_ascii=False, indent=2)
         return f"""Você é um especialista em análise estatística de dados glicêmicos.
 
@@ -242,11 +241,16 @@ def graficos(page):
             )
             page.update()
 
-    page.clean()
-    page.add(ferramentas.header(titulo='Estatísticas', icone=ft.Icons.INSIGHTS, page=page))
 
     coluna_principal = ft.Column(alignment=ft.MainAxisAlignment.START, expand=True, spacing=12, controls=[])
-    md_response = ft.Markdown(value='Gerando análise de IA...', selectable=True)
+    records = read_records()
+
+    if len(records) >= 5:
+        md_response = ft.Markdown(value='Gerando análise de IA...', selectable=True)
+    else:
+        md_response = ft.Markdown(value='Dados insuficientes!', selectable=True)
+
+
     markdown_column = ft.Column(
         scroll=ft.ScrollMode.AUTO,
         expand=True,
@@ -309,10 +313,22 @@ def graficos(page):
         page.update()
 
         print('[GRAPH] Gerando prompt e iniciando API REST...')
-        prompt = build_prompt(records)
-        asyncio.create_task(gerar_texto(prompt))
+        if len(records) >= 5:
+            prompt = build_prompt(records)
+            asyncio.create_task(gerar_texto(prompt))
+        else:
+            md_response.value = 'Dados insuficientes para gerar uma análise de IA.'
+            page.update()
 
     container_principal = ferramentas.container(page=page, controles=[coluna_principal])
-    page.add(container_principal)
+    page.views.append(
+        ft.View(
+            route='/estatisticas',
+            controls=[
+                ferramentas.header(titulo='Estatísticas', icone=ft.Icons.INSIGHTS, page=page),
+                container_principal,
+            ]
+        )
+    )
     load_chart()
     page.update()
