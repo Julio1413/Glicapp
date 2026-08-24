@@ -125,7 +125,7 @@ def hipoe(page):
                     controls=[
                         ft.ElevatedButton(icon=ft.Icons.SAVE, content=ft.Text("Salvar"), on_click=registro_hipoe,height=50,width=page.width*0.45),
                         ft.ElevatedButton("Excluir histórico",icon=ft.Icons.DELETE, on_click=excluir_historico_hipoe,height=50,width=page.width*0.45),
-                        ft.ElevatedButton("Informações",icon=ft.Icons.INFO, on_click=excluir_historico_hipoe,height=50,width=page.width*0.45),
+                        ft.IconButton(icon=ft.Icons.INFO_ROUNDED, on_click=page.go('/extremos/informacoes'),tooltip="Informações",icon_color=ferramentas.brightness(page),bgcolor=page.views[-1].bgcolor,icon_size=30),
                 ]),
                 historico_tela,
                     ]

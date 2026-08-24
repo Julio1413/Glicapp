@@ -84,6 +84,10 @@ def main(page: ft.Page):
                 from pages import hipoe
                 hipoe.hipoe(page)
 
+            elif page.route == "/extremos/informacoes":
+                from pages import hipoe
+                hipoe.hipoe(page)
+
             elif page.route == "/estatisticas":
                 from pages import graficos
                 graficos.graficos(page)

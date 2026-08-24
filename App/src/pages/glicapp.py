@@ -1,7 +1,6 @@
 import flet as ft
-import os
 import datetime as dt
-from pages import home ,ferramentas
+from pages import ferramentas
 import json
 def informacoes(page):
     def info_bloco(titulo, texto):

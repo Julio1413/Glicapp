@@ -1,11 +1,10 @@
 import flet as ft
-import requests, random, time
+import requests, random, time, json, datetime
 from pages import ferramentas, home
-import json
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
 def info_nutri(page):
-
+    refeicao_adicionada =[] 
 
     if ferramentas.arquivo_existe("refeicoes.json"):
         refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json")) 
@@ -13,6 +12,22 @@ def info_nutri(page):
         refeicoes = []
         ferramentas.criar_arquivo("refeicoes.json", json.dumps(refeicoes, indent=4), metodo='w')
 
+
+    def adicionar_refeicao():
+
+        if refeicao_adicionada:
+
+            refeicoes.append(
+                {
+                    'data': datetime.datetime.now().strftime("%Y/%m/%d às %H:%M:%S"),
+                    'alimentos':refeicao_adicionada
+                }
+            )
+
+            ferramentas.criar_arquivo("refeicoes.json", json.dumps(refeicoes, indent=4), metodo='w')
+            page.show_dialog(ft.SnackBar(ft.Text("Refeição adicionada ao histórico."), open=True, bgcolor=ft.Colors.GREEN))
+        else:
+            page.show_dialog(ft.SnackBar(ft.Text("Nenhuma refeição para adicionar."), open=True, bgcolor=ft.Colors.RED))
 
 
 
@@ -120,7 +135,19 @@ def info_nutri(page):
             proteina = f"{proteina_100g * fator:.2f} g" if proteina_100g else "N/D"
             gordura = f"{gordura_100g * fator:.2f} g" if gordura_100g else "N/D"
 
-    
+            def adicionar_refeicao_produto(e, nome_prod=nome_prod, marca=marca, carbo=carbo, proteina=proteina, gordura=gordura):
+                refeicao_adicionada.append({
+                    "nome": nome_prod,
+                    "marca": marca,
+                    "quantidade": f'{int(input_quantidade.value)}.00 g',
+                    "carboidratos": carbo,
+                    "proteinas": proteina,
+                    "gorduras": gordura,
+                    "data": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
+                e.control.disabled = True
+                e.control.update()
+                page.show_dialog(ft.SnackBar(ft.Text(f"{nome_prod} adicionado à refeição."), open=True, bgcolor=ft.Colors.GREEN))
 
             resultados.content.controls.append(
                 ft.Container(
@@ -136,6 +163,7 @@ def info_nutri(page):
                         ft.Text(f'Carboidratos: {carbo}', selectable=True),
                         ft.Text(f'Proteínas: {proteina}', selectable=True),
                         ft.Text(f'Gorduras: {gordura}', selectable=True),
+                        ft.ElevatedButton("Adicionar à refeição", on_click=adicionar_refeicao_produto,icon=ft.Icons.ADD,width=page.width),
                         ft.Divider(),
                     ])
                 )
@@ -164,7 +192,8 @@ def info_nutri(page):
                 ft.Row(
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     controls=[
-                        ft.ElevatedButton('Histórico de refeições',icon=ft.Icons.HISTORY_ROUNDED)
+                        ft.ElevatedButton('Histórico de refeições',icon=ft.Icons.HISTORY_ROUNDED,height=50),
+                        ft.ElevatedButton('Salvar refeição',icon=ft.Icons.SAVE_ROUNDED,height=50,on_click=lambda e: adicionar_refeicao()),
                     ]
                 ),
                 resultados,
