@@ -36,7 +36,7 @@ def logs (page):
         ft.View(
             route='/configuracoes/logs',
             controls=[
-                ferramentas.header(titulo='Logs',icone=ft.Icons.CODE_ROUNDED,page=page),
+                ferramentas.header(destino='/configuracoes',titulo='Logs',icone=ft.Icons.CODE_ROUNDED,page=page),
                 ferramentas.container(page=page,controles=[
                     texto_logs
                 ])
@@ -138,7 +138,7 @@ def configs(page):
                     ft.Icon(icon=ft.Icons.CIRCLE, size=50, color=cor),
                     ]),
                 ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                    ft.Text(titulo, size=12, text_align=ft.TextAlign.CENTER)
+                    ft.Text(titulo, size=12, text_align=ft.TextAlign.CENTER,color=ferramentas.brightness_text(page)),
                     ]),
             ])
             )
@@ -196,9 +196,9 @@ def configs(page):
         selected_index=0,
         on_change=definir_tema,thumb_color=ft.Colors.BLUE_700,
         controls=[
-            ft.Text("Auto"),
-            ft.Text("Escuro"),
-            ft.Text("Claro"),
+            ft.Text("Auto",color=ft.Colors.WHITE,size=15),
+            ft.Text("Escuro",color=ft.Colors.WHITE,size=15),
+            ft.Text("Claro",color=ft.Colors.WHITE,size=15),
         ],
     )
     bright_options.selected_index = int(ferramentas.ler_arquivo("bright_mode.txt", "0"))
@@ -207,7 +207,7 @@ def configs(page):
     # Tratamento do token da API Gemini REST
     if ferramentas.arquivo_existe("token_ia.txt"):token = ferramentas.ler_arquivo("token_ia.txt")
     else:token = None
-    token_ia = ft.TextField(label=f'Token da API Gemini', label_style=ft.TextStyle(color=ft.Colors.PRIMARY, size=16, weight=ft.FontWeight.W_500),
+    token_ia = ft.TextField(hint_text=f'Token da API Gemini', label_style=ft.TextStyle(color=ft.Colors.PRIMARY, size=16, weight=ft.FontWeight.W_500),
                             value=token, bgcolor=ft.Colors.SURFACE_CONTAINER,
                             width=page.width, height=50,
                             password=True, can_reveal_password=True,
@@ -219,6 +219,40 @@ def configs(page):
     #construção da página
     
 
+    def sair(e):
+        def excluir_dados(e):
+            from pathlib import Path
+
+            diretorio = Path(ferramentas._Pasta_Global)
+
+            for arquivo in diretorio.iterdir():
+                if arquivo.is_file():
+                    print(arquivo.name)
+                    os.remove(arquivo)
+            page.show_dialog(ft.SnackBar(ft.Text("Dados excluídos com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
+            dialogo.open = False
+            page.go('/login')
+            page.update()
+
+        # Configuração do pop-up
+        dialogo=ferramentas.dialog(
+            titulo='Excluir histórico',
+            icone_d=ft.Icons.DELETE,
+            icone_e=ft.Icons.INFO,
+            funcao_btn=excluir_dados,
+            texto_btn='Excluir',
+            page=page,
+            conteudo=[
+                ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[
+                        ft.Icon(icon=ft.Icons.DELETE_FOREVER_ROUNDED,color=ft.Colors.RED,size=130),
+                    ]),
+                ft.Text('Você tem certeza que apagar seus dados?',size=15,weight=ft.FontWeight.BOLD),
+                ]
+            )
+        page.show_dialog(dialogo)
+        page.update()
+
+
 
     page.views.append(
         ft.View(
@@ -228,10 +262,64 @@ def configs(page):
                 ft.Column(expand=True,spacing=10,controls=[
                 bright_options,
                 token_ia,
-                ft.ElevatedButton(content=ft.Text('Cor de fundo',size=16),icon=ft.Icons.COLOR_LENS_ROUNDED,width=page.width,on_click=color_config,height=50),
-                ft.ElevatedButton(content=ft.Text('Editar dados',size=16),icon=ft.Icons.INFO_ROUNDED,width=page.width,on_click=editar_dados,height=50),
-                ft.ElevatedButton(content=ft.Text('Conferir logs',size=16),icon=ft.Icons.CODE_ROUNDED,width=page.width,on_click=lambda _: page.go('/configuracoes/logs'),height=50),
-                
+
+                ft.ElevatedButton(
+                    content=ft.Row(
+                        margin=ft.Margin.only(left=1,right=1),
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        controls=[
+                            ft.Icon(icon=ft.Icons.COLOR_LENS_ROUNDED,color=ferramentas.brightness_text(page)),
+                            ft.Text('Cor de fundo',size=16,expand=3,color=ferramentas.brightness_text(page)),
+                            ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ferramentas.brightness_text(page)),
+                        ]
+                    ),
+                    width=page.width,
+                    on_click=color_config,
+                    height=50
+                ),
+                ft.ElevatedButton(
+                    content=ft.Row(
+                        margin=ft.Margin.only(left=1,right=1),
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        controls=[
+                            ft.Icon(icon=ft.Icons.INFO_ROUNDED,color=ferramentas.brightness_text(page)),
+                            ft.Text('Editar dados',size=18,expand=3,color=ferramentas.brightness_text(page)),
+                            ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ferramentas.brightness_text(page)),
+                        ]
+                    ),
+                    width=page.width,on_click=editar_dados,
+                    height=50
+                ),
+                ft.ElevatedButton(
+                    content=ft.Row(
+                        margin=ft.Margin.only(left=1,right=1),
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        controls=[
+                            ft.Icon(icon=ft.Icons.CODE_ROUNDED,color=ferramentas.brightness_text(page)),
+                            ft.Text('Conferir logs',size=18,expand=3,color=ferramentas.brightness_text(page)),
+                            ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ferramentas.brightness_text(page)),
+                        ]
+                    ),
+                    width=page.width,
+                    on_click=lambda _: page.go('/configuracoes/logs'),
+                    height=50),
+
+                ft.Placeholder(expand=True, color=ft.Colors.TRANSPARENT),
+                ft.ElevatedButton(
+                    content=ft.Row(
+                        margin=ft.Margin.only(left=1,right=1),
+                        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                        controls=[
+                            ft.Icon(icon=ft.Icons.LOGOUT_ROUNDED,color=ferramentas.brightness_text(page)),
+                            ft.Text('Sair',size=18,expand=3,color=ferramentas.brightness_text(page)),
+                            ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ferramentas.brightness_text(page)),
+                        ]
+                    ),
+                    width=page.width,
+                    on_click=lambda e: sair(e),
+                    height=50,
+                    bgcolor=ft.Colors.RED
+                        ),
                     ]
                 )
             ]

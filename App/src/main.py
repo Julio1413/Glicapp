@@ -16,13 +16,22 @@ def main(page: ft.Page):
     page.window.maximizable = True
     page.window.resizable = True
     page.scroll = 'none'
+
+    page.fonts = {
+        'Times':'fonts/Times.ttf',
+    }
+
     page.theme = ft.Theme(
+        font_family='Times',
+        use_material3=True,
+        scrollbar_theme=ft.ScrollbarTheme(thumb_color=ft.Colors.TRANSPARENT),
         page_transitions=ft.PageTransitionsTheme(
-            ios=ft.PageTransitionTheme.OPEN_UPWARDS,
-            android=ft.PageTransitionTheme.OPEN_UPWARDS,
-            linux=ft.PageTransitionTheme.OPEN_UPWARDS,
-            windows=ft.PageTransitionTheme.OPEN_UPWARDS,
-        )
+            ios=ft.PageTransitionTheme.CUPERTINO,
+            android=ft.PageTransitionTheme.CUPERTINO,
+            linux=ft.PageTransitionTheme.CUPERTINO,
+            windows=ft.PageTransitionTheme.CUPERTINO,
+        ),
+        
     )
 
     arquivos_cadastro = ['nome.txt', 'dia_nascimento.txt', 'mes_nascimento.txt',
@@ -38,13 +47,15 @@ def main(page: ft.Page):
     else:
         pasta_global = r'C:\404Studios\Glicapp'
 
+
+    #getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)
     os.makedirs(pasta_global, exist_ok=True)
     ferramentas._Pasta_Global = pasta_global
-
-    arquivo_cor = "page_bgcolor.txt"
     page.padding = 5
+    arquivo_cor = "page_bgcolor.txt"
     if ferramentas.arquivo_existe(arquivo_cor):
         cor_pagina = ferramentas.ler_arquivo(arquivo_cor).strip()
+        page.views[-1].bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
     else:
         cor_pagina = "LIGHT_BLUE"
         page.views[-1].bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
@@ -55,7 +66,7 @@ def main(page: ft.Page):
             cadastrado = all(ferramentas.arquivo_existe(a) for a in arquivos_cadastro)
                               
                     
-            if not cadastrado:
+            if not cadastrado or page.route == "/login":
                 from pages import login_page
                 login_page.login_page_1(page)
 
@@ -76,17 +87,13 @@ def main(page: ft.Page):
                 from pages import glicapp
                 glicapp.glicapp(page)
 
-            elif page.route == "/controle/informacoes":
-                from pages import glicapp
-                glicapp.informacoes(page)
-
             elif page.route == "/extremos":
                 from pages import hipoe
                 hipoe.hipoe(page)
 
             elif page.route == "/extremos/informacoes":
                 from pages import hipoe
-                hipoe.hipoe(page)
+                hipoe.informacoes(page)
 
             elif page.route == "/estatisticas":
                 from pages import graficos
@@ -99,6 +106,7 @@ def main(page: ft.Page):
             elif page.route == "/alimentos":
                 from pages import info_nutri
                 info_nutri.info_nutri(page)
+
 
             #Cor da página
             cor_pagina = ferramentas.ler_arquivo(arquivo_cor).strip()

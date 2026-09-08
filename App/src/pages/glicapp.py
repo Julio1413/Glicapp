@@ -1,44 +1,8 @@
 import flet as ft
 import datetime as dt
 from pages import ferramentas
-import json
-def informacoes(page):
-    def info_bloco(titulo, texto):
-        return ft.Container(
-            bgcolor=ft.Colors.TRANSPARENT,
-            border_radius=32,
-            border=ft.Border.all(1, ft.Colors.BLACK_87),
-            padding=10,
-            content=ft.Column(
-                controls=[
-                    ft.Text(titulo, size=20, weight=ft.FontWeight.BOLD),
-                    ft.Text(texto, size=15),
-                ]
-            )
-        )
+import json, time
 
-
-    page.views.append(
-        ft.View(
-            route='/controle/informacoes',
-            controls=[
-                ferramentas.header(titulo="Informações do Glicapp",icone=ft.Icons.INFO,destino='/controle',page=page),
-                ferramentas.container(
-                    page=page,
-                    scroll='auto',
-                    controles=[
-                        info_bloco("Meta", "É o valor de glicose usado como referência pelo Glicapp nos cálculos. Ele representa o nível que você deseja alcançar."),
-                        info_bloco("FSI", "O FSI mostra quanto 1 unidade de insulina pode reduzir sua glicose. Por exemplo, um FSI de 50 significa que 1 unidade pode reduzir aproximadamente 50 mg/dL."),
-                        info_bloco("RIC", "O RIC mostra quantos gramas de carboidrato são cobertos por 1 unidade de insulina. Por exemplo, um RIC de 10 significa que 1 unidade cobre aproximadamente 10 g de carboidratos."),
-                        info_bloco("Taxa", "A taxa indica a quantidade de insulina basal administrada por hora, quando esse dado for utilizado. Ela é mais relevante para quem utiliza bomba de insulina."),
-                        info_bloco("Carboidratos", "É a quantidade total de carboidratos consumida em uma refeição. O Glicapp utiliza esse valor junto ao RIC para estimar a insulina necessária para os carboidratos."),
-                        info_bloco("Meta", "É o valor de glicose usado como referência pelo Glicapp nos cálculos. Ele representa o nível que você deseja alcançar."),
-                        info_bloco("Como esses dados trabalham juntos", "O Glicapp utiliza sua glicose atual, meta, FSI, RIC e carboidratos ingeridos para realizar os cálculos. Assim, você consegue entender de onde vem cada valor apresentado no controle."),
-                    ]
-                )
-            ]
-        )
-    )
 
 
 def glicapp(page):
@@ -62,6 +26,21 @@ def glicapp(page):
         expand=True,width=page.width,
         content=ft.Column(controls=[],spacing=2,scroll=ft.ScrollMode.AUTO)
     )
+
+    def info_bloco(titulo, texto):
+        return ft.Container(
+            bgcolor=ft.Colors.TRANSPARENT,
+            border_radius=32,
+            border=ft.Border.all(1, ft.Colors.BLACK_87),
+            padding=10,
+            content=ft.Column(
+                controls=[
+                    ft.Text(titulo, size=20, weight=ft.FontWeight.BOLD),
+                    ft.Text(texto, size=15),
+                ]
+            )
+        )
+
     def carregar_historico():
         historico_tela.content.controls.clear()
         page.update()
@@ -87,7 +66,7 @@ def glicapp(page):
                 )
             )
         page.update()
-    carregar_historico()
+    
 
     
     
@@ -132,17 +111,18 @@ def glicapp(page):
                 insu = carb1 / ric1
 
             result.value = f'{insu:.1f}'
-            taxa.value = ""
-            carb.value = ""
-            obs.value = ""
             # Atualizar o resultado
             novo_registro = {
                 "data": data,
                 "taxa": taxa1,
                 "carboidratos": carb1,
                 "insulina calculada": f"{insu:.1f}",
-                "observação": obs.value.strip() if obs.value.strip() else "Nenhuma observação."
+                "observação": obs.value if obs.value else "Nenhuma observação."
             }
+            
+            taxa.value = ""
+            carb.value = ""
+            obs.value = ""
             historico_variavel.append(novo_registro)
 
 
@@ -215,7 +195,21 @@ def glicapp(page):
     obs = ft.TextField(label="Observações", value="", height=50, keyboard_type=ft.KeyboardType.TEXT,text_size=15,width=page.width,border_radius=32)
     carregar_RIC_FSI_META()
 
-    calcular = ft.ElevatedButton("Calcular",icon=ft.Icons.CALCULATE, on_click=calculo,width=page.width,height=obs.height)
+    calcular = ft.ElevatedButton(
+        style=ft.ButtonStyle(bgcolor=getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)),
+        content=ft.Row(
+            margin=ft.Margin.only(left=1,right=1),
+            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+            controls=[
+                ft.Icon(icon=ft.Icons.CALCULATE,color=ferramentas.brightness_text(page),size=25),
+                ft.Text('Calcular',size=20,expand=3,color=ferramentas.brightness_text(page), text_align=ft.TextAlign.CENTER),
+                ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ft.Colors.TRANSPARENT,size=25),
+            ]
+        ),
+        on_click=calculo,
+        width=page.width,
+        height=50
+        )
     
     def toggle_sheet(e):
         sheet.open = not sheet.open
@@ -235,9 +229,9 @@ def glicapp(page):
                 ),
                 ft.CupertinoActionSheetAction(
                     content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
-                                    [ft.Icon(icon=ft.Icons.INFO),
-                                    ft.Text("Informações", text_align=ft.TextAlign.CENTER, expand=True)]),
-                    on_click=lambda e: page.go('/controle/informacoes'),
+                                    [ft.Icon(icon=ft.Icons.PICTURE_AS_PDF),
+                                    ft.Text("Exportar para PDF", text_align=ft.TextAlign.CENTER, expand=True)]),
+                    on_click=lambda e: page.go('/relatorio'),
                 ),
             ],
         )
@@ -251,15 +245,117 @@ def glicapp(page):
             floating_action_button = ft.FloatingActionButton(on_click=toggle_sheet, icon=ft.Icons.BUILD_ROUNDED,bgcolor=page.bgcolor),
             controls=[
                 ferramentas.header(titulo="Controle do diabetes",icone=ft.Icons.BLOODTYPE_ROUNDED,page=page),
-                    ferramentas.container(page=page,controles=[
-                        ft.Row(controls=[taxa, carb]),
-                        ft.Row(controls=[fsi, ric]),
-                        ft.Row(controls=[meta, result]),            
-                        obs,
-                        calcular,
-                        historico_tela
-                ])
-            ]
-        )
-    )
+                ferramentas.container(page=page,controles=[
+                    ft.Tabs(
+                        width=page.width,
+                        length=3,
+                        selected_index=0,
+                        expand=True,
+
+                        content=ft.Column(
+                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                            width=page.width,
+                            expand=True,
+                            controls=[
+                                ft.Row(
+                                    alignment=ft.MainAxisAlignment.CENTER,
+                                    controls=[
+                                        ft.TabBar(
+                                            splash_border_radius=32,
+                                            indicator_color=ferramentas.brightness_text(page),
+                                            label_color=ferramentas.brightness_text(page),
+                                            width=page.width,
+                                            divider_color=ft.Colors.TRANSPARENT,
+                                            tabs=[
+                                                ft.Tab(
+                                                    label=ft.Row(
+                                                        margin=-5,
+                                                        spacing=3,
+                                                        controls=[
+                                                            ft.Icon(icon=ft.Icons.BLOODTYPE_ROUNDED,size=20),
+                                                            ft.Text("Registrar",size=13)
+                                                        ]
+                                                    )
+                                                ),                                                    
+                                                ft.Tab(
+                                                    label=ft.Row(
+                                                        margin=-5,
+                                                        spacing=3,
+                                                        controls=[
+                                                            ft.Icon(icon=ft.Icons.HISTORY_ROUNDED,size=20),
+                                                            ft.Text("Histórico",size=13)
+                                                        ]
+                                                    )
+                                                ),                                                    
+                                                ft.Tab(
+                                                    label=ft.Row(
+                                                        margin=-5,
+                                                        spacing=3,
+                                                        controls=[
+                                                            ft.Icon(icon=ft.Icons.INFO_ROUNDED,size=20),
+                                                            ft.Text("Informações",size=13)
+                                                        ]
+                                                    )
+                                                ),                                                        
+                                                ]
+                                            ),
+                                        ]
+                                ),
+
+
+                                ft.TabBarView(
+                                    expand=True,
+                                    controls=[
+                                        ft.Container(
+                                            alignment=ft.Alignment.CENTER,
+                                            content=ft.Column(
+                                                alignment=ft.MainAxisAlignment.START,
+                                                controls=[
+                                                    ft.Placeholder(color=ft.Colors.TRANSPARENT,height=5),
+                                                    ft.Row(controls=[taxa, carb]),
+                                                    ft.Row(controls=[fsi, ric]),
+                                                    ft.Row(controls=[meta, result]),            
+                                                    obs,
+                                                    calcular,
+                                                ]
+                                            )
+                                        ),
+
+                                        ft.Container(
+                                            alignment=ft.Alignment.CENTER,
+                                            content=ft.Column(
+                                                alignment=ft.MainAxisAlignment.START,
+                                                controls=[
+                                                    historico_tela
+                                                ]
+                                            )
+                                        ),
+                                        ft.Container(
+                                            alignment=ft.Alignment.CENTER,
+                                            content=ft.Column(
+                                                scroll=ft.ScrollMode.AUTO,
+                                                alignment=ft.MainAxisAlignment.START,
+                                                controls=[
+                                                    info_bloco("Meta", "É o valor de glicose usado como referência pelo Glicapp nos cálculos. Ele representa o nível que você deseja alcançar."),
+                                                    info_bloco("FSI", "O FSI mostra quanto 1 unidade de insulina pode reduzir sua glicose. Por exemplo, um FSI de 50 significa que 1 unidade pode reduzir aproximadamente 50 mg/dL."),
+                                                    info_bloco("RIC", "O RIC mostra quantos gramas de carboidrato são cobertos por 1 unidade de insulina. Por exemplo, um RIC de 10 significa que 1 unidade cobre aproximadamente 10 g de carboidratos."),
+                                                    info_bloco("Taxa", "A taxa indica a quantidade de insulina basal administrada por hora, quando esse dado for utilizado. Ela é mais relevante para quem utiliza bomba de insulina."),
+                                                    info_bloco("Carboidratos", "É a quantidade total de carboidratos consumida em uma refeição. O Glicapp utiliza esse valor junto ao RIC para estimar a insulina necessária para os carboidratos."),
+                                                    info_bloco("Meta", "É o valor de glicose usado como referência pelo Glicapp nos cálculos. Ele representa o nível que você deseja alcançar."),
+                                                    info_bloco("Como esses dados trabalham juntos", "O Glicapp utiliza sua glicose atual, meta, FSI, RIC e carboidratos ingeridos para realizar os cálculos. Assim, você consegue entender de onde vem cada valor apresentado no controle."),
+                                                ]
+                                            )
+                                        ),
+                                    ],
+                                ),
+                            ],
+                        ),
+                    ),
+                                ]   
+                            )
+                        ]
+                    )
+                )
+    time.sleep(0.1) 
+    carregar_historico()
     page.update()

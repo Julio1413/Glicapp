@@ -149,9 +149,14 @@ def login_page_1(page):
     linebtn = ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[prosseguir_btn])
     
     #construção da página
-    
     arquivo_cor = "page_bgcolor.txt"
-    cor_pagina = ferramentas.ler_arquivo(arquivo_cor).strip()
+    
+    if ferramentas.arquivo_existe(arquivo_cor):
+        cor_pagina = ferramentas.ler_arquivo(arquivo_cor).strip()
+    else:
+        cor_pagina = "LIGHT_BLUE"
+        page.views[-1].bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
+        ferramentas.criar_arquivo(arquivo_cor, cor_pagina)
     page.views.append(
         ft.View(
             route='/login',

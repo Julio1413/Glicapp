@@ -81,7 +81,7 @@ def header(
     destino="/",                       # <- agora é string de rota, não função
     icone_btn=ft.Icons.ARROW_BACK_IOS_ROUNDED,
 ):
-    return ft.Column(controls=[ft.Container(height=90,
+    return ft.Column(controls=[ft.Container(height=90,margin=-10,
         content=ft.Container(alignment=ft.Alignment.BOTTOM_CENTER,
             padding=ft.Padding.only(left=padding(), right=padding(), bottom=10),
             blur=(10, 10),

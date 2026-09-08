@@ -1,16 +1,229 @@
 import flet as ft
-import requests, random, time, json, datetime
+import requests, random, time, json, datetime, copy
 from pages import ferramentas, home
 
 API_URL = "https://world.openfoodfacts.org/cgi/search.pl"
+
+
+def _salvar_refeicoes(refeicoes):
+    ferramentas.criar_arquivo("refeicoes.json", json.dumps(refeicoes, indent=4), metodo='w')
+
+
+def remover_refeicao(e, refeicao, carregar_historico):
+    if ferramentas.arquivo_existe("refeicoes.json"):
+        refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json"))
+    else:
+        refeicoes = []
+
+    try:
+        refeicoes.remove(refeicao)
+    except ValueError:
+        return
+
+    _salvar_refeicoes(refeicoes)
+    carregar_historico()
+
+
+def duplicar_refeicao(e, refeicao, carregar_historico):
+    if ferramentas.arquivo_existe("refeicoes.json"):
+        refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json"))
+    else:
+        refeicoes = []
+
+    refeicao_duplicada = copy.deepcopy(refeicao)
+    refeicao_duplicada['data'] = datetime.datetime.now().strftime("%Y/%m/%d às %H:%M:%S")
+    refeicoes.append(refeicao_duplicada)
+    _salvar_refeicoes(refeicoes)
+    carregar_historico()
+
+
+def historico_refeicoes(page):
+    historico_tela = ferramentas.container(scroll=ft.ScrollMode.ADAPTIVE, page=page, controles=[])
+
+    def carregar_historico():
+        historico_tela.content.controls.clear()
+        if ferramentas.arquivo_existe("refeicoes.json"):
+            refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json"))
+        else:
+            refeicoes = []
+
+        for refeicao in refeicoes:
+            alimentos = []
+            for alimento in refeicao['alimentos']:
+                alimentos.append(
+                    ft.Column(
+                        spacing=1,
+                        controls=[
+                            ft.Divider(),
+                            ft.Text(f"Nome: {alimento['nome']}", selectable=True),
+                            ft.Text(f"Marca: {alimento['marca']}", selectable=True),
+                            ft.Text(f"Quantidade: {alimento['quantidade']}", selectable=True),
+                            ft.Text(f"Carboidratos: {alimento['carboidratos']}", selectable=True),
+                            ft.Text(f"Proteínas: {alimento['proteinas']}", selectable=True),
+                            ft.Text(f"Gorduras: {alimento['gorduras']}", selectable=True),
+                        ],
+                    )
+                )
+
+            historico_tela.content.controls.append(
+                ft.Container(
+                    bgcolor=ft.Colors.TRANSPARENT,
+                    width=page.width,
+                    border_radius=32,
+                    border=ft.Border.all(1, ft.Colors.BLACK_87),
+                    padding=10,
+                    content=ft.Column(
+                        controls=[
+                            ft.Row(
+                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                controls=[
+                                        ft.Text(f"Data: {refeicao['data']}", selectable=True, weight=ft.FontWeight.BOLD),
+                                        ft.IconButton(icon=ft.Icons.FASTFOOD_ROUNDED, icon_color=ferramentas.brightness_text(page=page), icon_size=30),
+                                ]
+                            ),
+                            ft.Column(controls=alimentos, spacing=2, scroll=ft.ScrollMode.AUTO),
+                            ft.Row(
+                                controls=[
+                                    ft.ElevatedButton(
+                                        "Remover",
+                                        on_click=lambda e, r=refeicao: remover_refeicao(e, r, carregar_historico),
+                                        icon=ft.Icons.DELETE_ROUNDED,bgcolor=ft.Colors.RED,
+                                        expand=True,style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=22))
+                                    ),
+                                    ft.ElevatedButton(
+                                        "Duplicar",
+                                        on_click=lambda e, r=refeicao: duplicar_refeicao(e, r, carregar_historico),
+                                        icon=ft.Icons.CONTENT_COPY_ROUNDED,
+                                        expand=True,style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=22))
+                                    ),
+                                ],
+                            ),
+                        ]
+                    ),
+                )
+            )
+        page.update()
+
+    carregar_historico()
+    page.views.append(
+        ft.View(
+            route='/alimentos/historico_refeicoes',
+            controls=[
+                ferramentas.header(titulo="Histórico de refeições", icone=ft.Icons.HISTORY_ROUNDED, page=page, destino='/alimentos'),
+                historico_tela,
+            ],
+        )
+    )
+
+
 def info_nutri(page):
-    refeicao_adicionada =[] 
+    refeicao_adicionada = []
 
     if ferramentas.arquivo_existe("refeicoes.json"):
-        refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json")) 
+        refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json"))
     else:
         refeicoes = []
         ferramentas.criar_arquivo("refeicoes.json", json.dumps(refeicoes, indent=4), metodo='w')
+
+    historico_tela = ft.Container(
+        bgcolor=ft.Colors.TRANSPARENT,
+        border_radius=32,
+        padding=0,
+        expand=True,
+        width=page.width,
+        content=ft.Column(controls=[], scroll=ft.ScrollMode.AUTO),
+    )
+
+    resultados = ft.Container(
+        bgcolor=ft.Colors.TRANSPARENT,
+        border_radius=32,
+        border=ft.Border.all(1, ft.Colors.BLACK_87),
+        padding=10,
+        expand=True,
+        width=page.width,
+        content=ft.Column(controls=[], spacing=2, scroll=ft.ScrollMode.AUTO),
+    )
+
+    def carregar_historico():
+        nonlocal refeicoes
+        if ferramentas.arquivo_existe("refeicoes.json"):
+            refeicoes = json.loads(ferramentas.ler_arquivo("refeicoes.json"))
+        else:
+            refeicoes = []
+        historico_tela.content.controls.clear()
+        for refeicao in refeicoes:
+            alimentos = [
+                ft.Column(
+                    spacing=1,
+                    controls=[
+                        ft.Divider(),
+                        ft.Text(f"Nome: {alimento['nome']}", selectable=True),
+                        ft.Text(f"Marca: {alimento['marca']}", selectable=True),
+                        ft.Text(f"Quantidade: {alimento['quantidade']}", selectable=True),
+                        ft.Text(f"Carboidratos: {alimento['carboidratos']}", selectable=True),
+                        ft.Text(f"Proteínas: {alimento['proteinas']}", selectable=True),
+                        ft.Text(f"Gorduras: {alimento['gorduras']}", selectable=True),
+                    ],
+                )
+                for alimento in refeicao['alimentos']
+            ]
+            historico_tela.content.controls.append(
+                ft.Container(
+                    bgcolor=ft.Colors.TRANSPARENT,
+                    width=page.width,
+                    border_radius=32,
+                    border=ft.Border.all(1, ft.Colors.BLACK_87),
+                    padding=10,
+                    content=ft.Column(
+                        controls=[
+                            ft.Row(
+                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                controls=[
+                                    ft.Text(
+                                        f"Data: {refeicao['data']}",
+                                        selectable=True,
+                                        weight=ft.FontWeight.BOLD,
+                                    ),
+                                    ft.Icon(
+                                        icon=ft.Icons.FASTFOOD_ROUNDED,
+                                        color=ferramentas.brightness_text(page),
+                                        size=30,
+                                    ),
+                                ],
+                            ),
+                            ft.Column(controls=alimentos, spacing=2, scroll=ft.ScrollMode.AUTO),
+                            ft.Row(
+                                controls=[
+                                    ft.ElevatedButton(
+                                        "Remover",
+                                        on_click=lambda e, r=refeicao: remover_refeicao(
+                                            e, r, carregar_historico
+                                        ),
+                                        icon=ft.Icons.DELETE_ROUNDED,
+                                        bgcolor=ft.Colors.RED,
+                                        expand=True,
+                                        style=ft.ButtonStyle(
+                                            shape=ft.RoundedRectangleBorder(radius=22)
+                                        ),
+                                    ),
+                                    ft.ElevatedButton(
+                                        "Duplicar",
+                                        on_click=lambda e, r=refeicao: duplicar_refeicao(
+                                            e, r, carregar_historico
+                                        ),
+                                        icon=ft.Icons.CONTENT_COPY_ROUNDED,
+                                        expand=True,
+                                        style=ft.ButtonStyle(
+                                            shape=ft.RoundedRectangleBorder(radius=22)
+                                        ),
+                                    ),
+                                ],
+                            ),
+                        ]
+                    ),
+                )
+            )
+        page.update()
 
 
     def adicionar_refeicao():
@@ -25,7 +238,11 @@ def info_nutri(page):
             )
 
             ferramentas.criar_arquivo("refeicoes.json", json.dumps(refeicoes, indent=4), metodo='w')
+            refeicao_adicionada.clear()
+            carregar_historico()
             page.show_dialog(ft.SnackBar(ft.Text("Refeição adicionada ao histórico."), open=True, bgcolor=ft.Colors.GREEN))
+            resultados.content.controls.clear()
+            page.update()
         else:
             page.show_dialog(ft.SnackBar(ft.Text("Nenhuma refeição para adicionar."), open=True, bgcolor=ft.Colors.RED))
 
@@ -35,27 +252,18 @@ def info_nutri(page):
     progress_bar = ft.ProgressBar(visible=False,bgcolor=ft.Colors.BLUE)
     
      # Inputs
-    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT,border_radius=32,width=page.width*0.78, on_submit=lambda e: pesquisar(e))
+    input_alimento = ft.TextField(label="Nome do alimento",keyboard_type=ft.KeyboardType.TEXT,border_radius=32,expand=3, on_submit=lambda e: pesquisar(e))
     input_quantidade = ft.TextField(label="Quantidade (g)", value="100", keyboard_type=ft.KeyboardType.NUMBER,border_radius=32,width=page.width)
 
 
     # Container estilo histórico para exibir resultados
-    resultados = ft.Container(
-        bgcolor=ft.Colors.TRANSPARENT,
-        border_radius=32,
-        border=ft.Border.all(1, ft.Colors.BLACK_87),
-        padding=10,
-        expand=True,
-        width=page.width,
-        content=ft.Column(controls=[], spacing=2, scroll=ft.ScrollMode.AUTO),
-    )
 
     atribuicao = ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
             ft.Text(
             "Dados fornecidos por Open Food Facts — base aberta e colaborativa.\n"
             "Licença Open Database License (ODbL).\n"
             "https://world.openfoodfacts.org",
-            size=7,
+            size=5,
             italic=True,
             color=ft.Colors.GREY_600,
             text_align=ft.TextAlign.CENTER,
@@ -173,33 +381,120 @@ def info_nutri(page):
         page.update()
 
 
+    busca_tela = ft.Column(
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        expand=True,
+        controls=[
+            progress_bar,
+            ft.Placeholder(color=ft.Colors.TRANSPARENT,height=5),
+            ft.Row(
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                controls=[
+                    input_alimento,
+                    ft.IconButton(
+                        icon=ft.Icons.SEARCH_ROUNDED,
+                        on_click=pesquisar,
+                        tooltip="Pesquisar",
+                        icon_color=ferramentas.brightness_text(page),
+                        bgcolor=page.views[-1].bgcolor,
+                        icon_size=30
+                    ),
+                ],
+            ),
+            input_quantidade,
+            ft.Row(
+                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                controls=[
+                    ft.ElevatedButton(
+                        "Salvar refeição",
+                        icon=ft.Icons.SAVE_ROUNDED,
+                        height=50,
+                        on_click=lambda e: adicionar_refeicao(),
+                        expand=True,
+                    ),
+                ],
+            ),
+            resultados,
+            atribuicao,
+        ],
+    )
+
+    abas = ft.Tabs(
+        width=page.width,
+        length=2,
+        selected_index=0,
+        expand=True,
+        content=ft.Column(
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            width=page.width,
+            expand=True,
+            controls=[
+                ft.Row(
+                    alignment=ft.MainAxisAlignment.CENTER,
+                    controls=[
+                        ft.TabBar(
+                            splash_border_radius=32,
+                            indicator_color=ferramentas.brightness_text(page),
+                            label_color=ferramentas.brightness_text(page),
+                            width=page.width,
+                            divider_color=ft.Colors.TRANSPARENT,
+                            tabs=[
+                                ft.Tab(
+                                    label=ft.Row(
+                                        margin=-5,
+                                        spacing=3,
+                                        controls=[
+                                            ft.Icon(icon=ft.Icons.SEARCH_ROUNDED, size=20),
+                                            ft.Text("Buscar", size=13),
+                                        ],
+                                    )
+                                ),
+                                ft.Tab(
+                                    label=ft.Row(
+                                        margin=-5,
+                                        spacing=3,
+                                        controls=[
+                                            ft.Icon(icon=ft.Icons.HISTORY_ROUNDED, size=20),
+                                            ft.Text("Histórico", size=13),
+                                        ],
+                                    )
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+                ft.TabBarView(
+                    expand=True,
+                    controls=[
+                        ft.Container(
+                            alignment=ft.Alignment.CENTER,
+                            content=busca_tela,
+                        ),
+                        ft.Container(
+                            alignment=ft.Alignment.CENTER,
+                            content=ft.Column(
+                                alignment=ft.MainAxisAlignment.START,
+                                controls=[historico_tela],
+                            ),
+                        ),
+                    ],
+                ),
+            ],
+        ),
+    )
+
+    carregar_historico()
     page.views.append(
         ft.View(
             route='/alimentos',
             controls=[
-                ferramentas.header(titulo="Buscar alimentos",icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,page=page),
-                ferramentas.container(page=page,controles=[
-                progress_bar,
-                ft.Row(
-                    spacing=1,
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    controls=[
-                        input_alimento,
-                        ft.IconButton(icon=ft.Icons.SEARCH_ROUNDED, on_click=pesquisar,tooltip="Pesquisar",icon_color=ferramentas.brightness(page),bgcolor=page.views[-1].bgcolor,icon_size=30),
-                    ]
+                ferramentas.header(
+                    titulo="Buscar alimentos",
+                    icone=ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED,
+                    page=page,
                 ),
-                input_quantidade,
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    controls=[
-                        ft.ElevatedButton('Histórico de refeições',icon=ft.Icons.HISTORY_ROUNDED,height=50),
-                        ft.ElevatedButton('Salvar refeição',icon=ft.Icons.SAVE_ROUNDED,height=50,on_click=lambda e: adicionar_refeicao()),
-                    ]
-                ),
-                resultados,
-                atribuicao,
-            ])
-            ]
+                ferramentas.container(page=page, controles=[abas]),
+            ],
         )
     )
     

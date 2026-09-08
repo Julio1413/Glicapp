@@ -16,5 +16,6 @@
         "apk/src/pages/storage",
         "apk/src/pages/__pycache__",
         "apk/storage"
-    ]
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:venv"
 }

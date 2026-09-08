@@ -4,6 +4,7 @@ from flet.controls.services.share import Share
 from pages import ferramentas, home
 import json, os, statistics
 from datetime import datetime
+from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Drawing, Line, String, Rect
 from reportlab.graphics.charts.lineplots import LinePlot
@@ -167,6 +168,8 @@ def relatorio(page):
         email,
         telefone,
         dados_json,
+        dados_extremos=None,
+        dados_refeicoes=None,
         caminho_saida="Relatorio_Glicemico.pdf",
     ):
        
@@ -180,11 +183,17 @@ def relatorio(page):
         DATA_GERACAO = datetime.now().strftime("%d/%m/%Y")
 
         ## Carrega os registros a partir do JSON (arquivo ou lista já decodificada)
-        if isinstance(dados_json, str):
-            with open(dados_json, "r", encoding="utf-8") as f:
-                DADOS_GLICEMIA = json.load(f)
-        else:
-            DADOS_GLICEMIA = dados_json
+        def carregar_dados(dados):
+            if isinstance(dados, str):
+                if not os.path.exists(dados):
+                    return []
+                with open(dados, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            return dados or []
+
+        DADOS_GLICEMIA = carregar_dados(dados_json)
+        DADOS_EXTREMOS = carregar_dados(dados_extremos)
+        DADOS_REFEICOES = carregar_dados(dados_refeicoes)
 
         if isinstance(DADOS_GLICEMIA, dict):
             DADOS_GLICEMIA = DADOS_GLICEMIA.get("registros", DADOS_GLICEMIA.get("taxas", []))
@@ -205,8 +214,10 @@ def relatorio(page):
         ## --- Template 2: Tabela (um único frame; a Table quebra página sozinha) -
         frame_tabela = Frame(MARGEM, MARGEM, largura_util, altura_util, id="tabela")
 
-        ## --- Template 3: Gráfico (um único frame com título, imagem e estatísticas) -
+        ## --- Template 3: Tabela de glicemia --------------------------------------
         frame_grafico = Frame(MARGEM, MARGEM, largura_util, altura_util, id="grafico")
+        frame_extremos = Frame(MARGEM, MARGEM, largura_util, altura_util, id="extremos")
+        frame_refeicoes = Frame(MARGEM, MARGEM, largura_util, altura_util, id="refeicoes")
 
         doc = BaseDocTemplate(
             caminho_saida,
@@ -221,6 +232,8 @@ def relatorio(page):
                 PageTemplate(id="Capa", frames=[frame_capa]),
                 PageTemplate(id="Grafico", frames=[frame_grafico]),
                 PageTemplate(id="Tabela", frames=[frame_tabela]),
+                PageTemplate(id="Extremos", frames=[frame_extremos]),
+                PageTemplate(id="Refeicoes", frames=[frame_refeicoes]),
             ]
         )
 
@@ -404,6 +417,94 @@ def relatorio(page):
             story.append(Paragraph("Nenhum registro de taxa encontrado.", celula_style))
 
         # =========================================================================
+        # --- PAGE 4 --- (Histórico de extremos de glicemia)
+        # =========================================================================
+        story.append(NextPageTemplate("Extremos"))
+        story.append(PageBreak())
+
+        story.append(Paragraph("Histórico de Extremos de Glicemia", titulo_secao_style))
+        story.append(Spacer(1, 14))
+
+        linhas_extremos = [[
+            Paragraph("Data / Hora", cabecalho_tabela_style),
+            Paragraph("Taxa", cabecalho_tabela_style),
+            Paragraph("Observação", cabecalho_tabela_style),
+        ]]
+        for registro in DADOS_EXTREMOS:
+            linhas_extremos.append([
+                Paragraph(escape(str(registro.get("data", "-"))).replace("\n", "<br/>"), celula_style),
+                Paragraph(f"{escape(str(registro.get('taxa', '-')))} mg/dL", celula_style),
+                Paragraph(escape(str(registro.get("observação", registro.get("observacao", "-")))), celula_obs_style),
+            ])
+
+        if DADOS_EXTREMOS:
+            tabela_extremos = Table(
+                linhas_extremos,
+                colWidths=[largura_util * 0.28, largura_util * 0.18, largura_util * 0.54],
+                repeatRows=1,
+            )
+            tabela_extremos.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), FUNDO_CABECALHO_TABELA),
+                ("LINEBELOW", (0, 0), (-1, 0), 0.75, colors.Color(0.7, 0.7, 0.7)),
+                ("LINEBELOW", (0, 1), (-1, -1), 0.5, colors.Color(0.85, 0.85, 0.85)),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ]))
+            story.append(tabela_extremos)
+        else:
+            story.append(Paragraph("Nenhum registro de extremos encontrado.", celula_style))
+
+        # =========================================================================
+        # --- PAGE 5 --- (Histórico de refeições)
+        # =========================================================================
+        story.append(NextPageTemplate("Refeicoes"))
+        story.append(PageBreak())
+
+        story.append(Paragraph("Histórico de Refeições", titulo_secao_style))
+        story.append(Spacer(1, 14))
+
+        linhas_refeicoes = [[
+            Paragraph("Data / Hora", cabecalho_tabela_style),
+            Paragraph("Alimentos e informações nutricionais", cabecalho_tabela_style),
+        ]]
+        for refeicao in DADOS_REFEICOES:
+            alimentos = []
+            for alimento in refeicao.get("alimentos", []):
+                alimentos.append(
+                    "<b>Nome:</b> " + escape(str(alimento.get("nome", "-"))) +
+                    "<br/><b>Marca:</b> " + escape(str(alimento.get("marca", "-"))) +
+                    "<br/><b>Quantidade:</b> " + escape(str(alimento.get("quantidade", "-"))) +
+                    "<br/><b>Carboidratos:</b> " + escape(str(alimento.get("carboidratos", "-"))) +
+                    "<br/><b>Proteínas:</b> " + escape(str(alimento.get("proteinas", "-"))) +
+                    "<br/><b>Gorduras:</b> " + escape(str(alimento.get("gorduras", "-")))
+                )
+            linhas_refeicoes.append([
+                Paragraph(escape(str(refeicao.get("data", "-"))), celula_style),
+                Paragraph("<br/><br/>".join(alimentos) or "Nenhum alimento registrado.", celula_style),
+            ])
+
+        if DADOS_REFEICOES:
+            tabela_refeicoes = Table(
+                linhas_refeicoes,
+                colWidths=[largura_util * 0.24, largura_util * 0.76],
+                repeatRows=1,
+            )
+            tabela_refeicoes.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), FUNDO_CABECALHO_TABELA),
+                ("LINEBELOW", (0, 0), (-1, 0), 0.75, colors.Color(0.7, 0.7, 0.7)),
+                ("LINEBELOW", (0, 1), (-1, -1), 0.5, colors.Color(0.85, 0.85, 0.85)),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+            ]))
+            story.append(tabela_refeicoes)
+        else:
+            story.append(Paragraph("Nenhuma refeição encontrada.", celula_style))
+
+        # =========================================================================
         # SALVAR DOCUMENTO
         # =========================================================================
         doc.build(story)
@@ -494,6 +595,7 @@ def relatorio(page):
     #Travar caso não exista histórico
     if not ferramentas.arquivo_existe('historico.json'):
         conteudo_relatorio = [
+            ferramentas.header(page=page,titulo='Relatório de Glicemia', icone=ft.Icons.DESCRIPTION_ROUNDED),
             ferramentas.container(page=page,controles=[ft.Text('Histórico não encontrado ou excluído!')])
         ]
         page.show_dialog(ft.SnackBar(ft.Text('Histórico não encontrado ou excluído!'),bgcolor=ft.Colors.RED))
@@ -509,21 +611,28 @@ def relatorio(page):
                         controls=[CarregarRelatorio()]
                         ),
                     ft.ElevatedButton(
+                        height=50,
                         on_click=lambda _:gerar_relatorio_glicemico(
                             nome=ferramentas.ler_arquivo('nome.txt').strip(),
                             data_nascimento=f'{ferramentas.ler_arquivo("dia_nascimento.txt").strip()}/{ferramentas.ler_arquivo("mes_nascimento.txt").strip()}/{ferramentas.ler_arquivo("ano_nascimento.txt").strip()}',   
                             email=ferramentas.ler_arquivo('email.txt').strip(),
                             telefone=ferramentas.ler_arquivo('telefone.txt').strip(),
                             dados_json=os.path.join(ferramentas._Pasta_Global, 'historico.json'),
+                            dados_extremos=os.path.join(ferramentas._Pasta_Global, 'historico_extremos.json'),
+                            dados_refeicoes=os.path.join(ferramentas._Pasta_Global, 'refeicoes.json'),
                             caminho_saida=os.path.join(ferramentas._Pasta_Global, 'Relatorio_Glicemico.pdf')
                         ),
+                        style=ft.ButtonStyle(bgcolor=getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)),
                         content=ft.Row(
-                            alignment=ft.MainAxisAlignment.CENTER,
+                            margin=ft.Margin.only(left=1,right=1),
+                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                             controls=[
-                                ft.Icon(icon=ft.Icons.DESCRIPTION_ROUNDED,color=ferramentas.brightness_text(page)),
-                                ft.Text('Gerar relatório em PDF', weight=ft.FontWeight.BOLD,color=ferramentas.brightness_text(page))
+                                ft.Icon(icon=ft.Icons.DESCRIPTION_ROUNDED,color=ferramentas.brightness_text(page),size=25),
+                                ft.Text('Gerar relatório em PDF',size=20,expand=3,color=ferramentas.brightness_text(page), text_align=ft.TextAlign.CENTER),
+                                ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ft.Colors.TRANSPARENT,size=25),
                             ]
-                        )
+                        ),
+                       
                     )
                 ]
             )
