@@ -123,10 +123,12 @@ def configs(page):
         
         #função da mudança das cores
         def cordefundo (_,cor_pagina):  # Apenas o nome da cor, sem "Colors."
-            page.bgcolor = getattr(ft.Colors,cor_pagina, ft.Colors.BLACK)
+            cor_selecionada = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
+            page.views[-1].bgcolor = cor_selecionada
             ferramentas.criar_arquivo("page_bgcolor.txt", cor_pagina)
+            page.theme.color_scheme = ft.ColorScheme(primary=cor_selecionada)
             dlg.open = False
-            page.show_dialog(ft.SnackBar(content=ft.Text(f"A cor de fundo foi alterada com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
+            page.show_dialog(ft.SnackBar(content=ft.Text(f"O tema foi alterado com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def botoes_c(titulo,cor,funcao):
             return ft.ElevatedButton(
@@ -135,17 +137,17 @@ def configs(page):
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=20)),
             content=ft.Column(alignment=ft.MainAxisAlignment.CENTER, controls=[
                 ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                    ft.Icon(icon=ft.Icons.CIRCLE, size=50, color=cor),
+                    ft.Icon(icon=ft.Icons.SQUARE_ROUNDED, size=70, color=cor),
                     ]),
                 ft.Row(alignment=ft.MainAxisAlignment.CENTER, controls=[
-                    ft.Text(titulo, size=12, text_align=ft.TextAlign.CENTER,color=ferramentas.brightness_text(page)),
+                    ft.Text(titulo, size=16, text_align=ft.TextAlign.CENTER,color=ferramentas.brightness_text(page)),
                     ]),
             ])
             )
         #canc
         #pop up de configuração
         dlg = ferramentas.dialog(
-            titulo='Cor de fundo',
+            titulo='Tema',
             icone_d=ft.Icons.FORMAT_COLOR_FILL_ROUNDED,
             icone_e=ft.Icons.INFO,
             page=page,
@@ -269,7 +271,7 @@ def configs(page):
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         controls=[
                             ft.Icon(icon=ft.Icons.COLOR_LENS_ROUNDED,color=ferramentas.brightness_text(page)),
-                            ft.Text('Cor de fundo',size=16,expand=3,color=ferramentas.brightness_text(page)),
+                            ft.Text('Tema',size=16,expand=3,color=ferramentas.brightness_text(page)),
                             ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ferramentas.brightness_text(page)),
                         ]
                     ),

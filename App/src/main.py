@@ -17,23 +17,6 @@ def main(page: ft.Page):
     page.window.resizable = True
     page.scroll = 'none'
 
-    page.fonts = {
-        'Times':'fonts/Times.ttf',
-    }
-
-    page.theme = ft.Theme(
-        font_family='Times',
-        use_material3=True,
-        scrollbar_theme=ft.ScrollbarTheme(thumb_color=ft.Colors.TRANSPARENT),
-        page_transitions=ft.PageTransitionsTheme(
-            ios=ft.PageTransitionTheme.CUPERTINO,
-            android=ft.PageTransitionTheme.CUPERTINO,
-            linux=ft.PageTransitionTheme.CUPERTINO,
-            windows=ft.PageTransitionTheme.CUPERTINO,
-        ),
-        
-    )
-
     arquivos_cadastro = ['nome.txt', 'dia_nascimento.txt', 'mes_nascimento.txt',
                           'ano_nascimento.txt', 'telefone.txt', 'email.txt']
 
@@ -47,17 +30,43 @@ def main(page: ft.Page):
     else:
         pasta_global = r'C:\404Studios\Glicapp'
 
-
-    #getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)
     os.makedirs(pasta_global, exist_ok=True)
     ferramentas._Pasta_Global = pasta_global
-    page.padding = 5
+
+    page.fonts = {
+        'Times':'fonts/Times.ttf',
+        'Ubuntu': 'fonts/Ubuntu.ttf',
+    }
+
     arquivo_cor = "page_bgcolor.txt"
+    cor_padrao = "LIGHT_BLUE"
+    if not ferramentas.arquivo_existe(arquivo_cor):
+        ferramentas.criar_arquivo(arquivo_cor, cor_padrao)
+
+    cor_pagina = (ferramentas.ler_arquivo(arquivo_cor, cor_padrao) or cor_padrao).strip()
+    hint_color = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
+
+    page.theme = ft.Theme(
+        font_family='Times',
+        use_material3=True,
+        color_scheme=ft.ColorScheme(primary=ferramentas.bgcolor()),
+
+        scrollbar_theme=ft.ScrollbarTheme(thumb_color=ft.Colors.TRANSPARENT),
+        page_transitions=ft.PageTransitionsTheme(
+            ios=ft.PageTransitionTheme.PREDICTIVE,
+            android=ft.PageTransitionTheme.PREDICTIVE,
+            linux=ft.PageTransitionTheme.PREDICTIVE,
+            windows=ft.PageTransitionTheme.PREDICTIVE,
+        ),
+        
+    )
+
+    page.padding = 5
     if ferramentas.arquivo_existe(arquivo_cor):
-        cor_pagina = ferramentas.ler_arquivo(arquivo_cor).strip()
+        cor_pagina = (ferramentas.ler_arquivo(arquivo_cor, cor_padrao) or cor_padrao).strip()
         page.views[-1].bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
     else:
-        cor_pagina = "LIGHT_BLUE"
+        cor_pagina = cor_padrao
         page.views[-1].bgcolor = getattr(ft.Colors, cor_pagina, ft.Colors.BLACK)
         ferramentas.criar_arquivo(arquivo_cor, cor_pagina)
 

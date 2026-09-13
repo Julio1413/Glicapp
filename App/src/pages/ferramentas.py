@@ -54,7 +54,8 @@ def ler_arquivo(nome: str, default=None):
         if os.path.exists(caminho):
             with open(caminho, "r", encoding="utf-8") as f:
                 return f.read()
-    return default
+        else:
+            return default
 
 def ler_json(nome:str):
     return json.loads(ler_arquivo(nome))
@@ -189,3 +190,26 @@ def dialog(page,
 def fechar_dialog(page, dlg):
     dlg.open = False
     page.update()
+
+def SnackBar(page,controls=[]):
+    return ft.SnackBar(
+                elevation=0,
+                bgcolor=ft.Colors.TRANSPARENT,
+                padding=0,
+                content=ft.Container(
+                    bgcolor=ft.Colors.with_opacity(0.5, brightness(page)),
+                    padding=15,
+                    blur=ft.Blur(15, 15, ft.BlurTileMode.MIRROR),
+                    border_radius=ft.BorderRadius(top_left=32, top_right=32,bottom_left=0,bottom_right=0),
+                    content=ft.Column(
+                        alignment=ft.MainAxisAlignment.START,
+                        controls=controls
+                    )
+                )
+            )
+def bgcolor():
+    cor = ler_arquivo("page_bgcolor.txt", "LIGHT_BLUE")
+    if not cor:
+        cor = "LIGHT_BLUE"
+    return getattr(ft.Colors, cor.strip(), ft.Colors.BLACK)
+            

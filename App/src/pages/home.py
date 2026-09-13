@@ -61,6 +61,7 @@ def inicial (page):
         
     def botoes_g(texto='Titulo',icon=ft.Icons.CIRCLE,funcao=None,legenda='Legenda'):
         return ft.Container(
+            ink=True,
             padding=ft.Padding(bottom=5,top=5),
             on_click=funcao,
             width=page.width*0.42,
@@ -79,9 +80,7 @@ def inicial (page):
         )
         
     
-    menu = [
-        botoes_g('Buscar alimentos', ft.Icons.EMOJI_FOOD_BEVERAGE_ROUNDED, lambda _: page.navigate("/alimentos")),
-    ]
+
     page.views.append(
         ft.View(
             bgcolor=ft.Colors.TRANSPARENT,
@@ -95,6 +94,7 @@ def inicial (page):
 
                         #Container da ultima glicemia
                         ft.Container(
+                            ink=True,
                             on_click=lambda _:page.go('/controle'),
                             padding=15,
                             bgcolor=ferramentas.brightness(page),
@@ -108,11 +108,11 @@ def inicial (page):
                                     ft.Row(
                                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                                         controls=[
-                                            ft.Text("Última glicemia", size=13, text_align=ft.TextAlign.LEFT),
+                                            ft.Text("Última glicemia", size=11, text_align=ft.TextAlign.LEFT),
                                             ft.Row(
                                                 alignment=ft.MainAxisAlignment.END,
                                                 controls=[
-                                                    ft.Text(legenda(), size=10, text_align=ft.TextAlign.RIGHT),
+                                                    ft.Text(legenda(), size=11, text_align=ft.TextAlign.RIGHT),
                                                     ft.Icon(icon=ft.Icons.CIRCLE, color=cor(),size=10)
                                                 ]
                                             )
@@ -120,7 +120,7 @@ def inicial (page):
                                     ),
                                     
                                     ft.Text(f"{ultima_glicemia} mg/dL", size=50, weight=ft.FontWeight.BOLD, text_align=ft.TextAlign.CENTER,width=page.width),
-                                    ft.Text(f"{ultimo_horario}", size=10, text_align=ft.TextAlign.LEFT),
+                                    ft.Text(f"{ultimo_horario}", size=11, text_align=ft.TextAlign.LEFT),
                                     
                                 ]
                             )
@@ -144,6 +144,7 @@ def inicial (page):
                             ]
                         ),
                         ft.Container(
+                            ink=True,
                             width=page.width,
                             padding=10,
                             height=50,

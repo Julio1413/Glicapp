@@ -1,7 +1,7 @@
 import flet as ft
 import datetime as dt
 from pages import ferramentas
-import json, time
+import json
 
 
 
@@ -41,7 +41,7 @@ def glicapp(page):
             )
         )
 
-    def carregar_historico():
+    async def carregar_historico():
         historico_tela.content.controls.clear()
         page.update()
         for registro in historico_variavel:
@@ -58,7 +58,7 @@ def glicapp(page):
                             ft.Text(f"{registro['data'].strip()}",selectable=True,weight=ft.FontWeight.BOLD),
                             ft.Text(f"Taxa: {registro['taxa']} mg/dL",selectable=True,),
                             ft.Text(f"Carboidratos: {registro['carboidratos']} g",selectable=True,),
-                            ft.Text(f"Insulina calculada: {registro['insulina calculada']} U",selectable=True,),
+                            ft.Text(f"Insulina calculada: {registro['insulina calculada']} UI",selectable=True,),
                             ft.Text(f"Observação: {registro['observação']}",selectable=True,),
                             ft.Divider(),
                         ]
@@ -110,7 +110,9 @@ def glicapp(page):
             else:
                 insu = carb1 / ric1
 
-            result.value = f'{insu:.1f}'
+            result.value = f'{insu:.1f} UI'
+            result.color = ft.Colors.GREEN
+            result.size = 40
             # Atualizar o resultado
             novo_registro = {
                 "data": data,
@@ -131,10 +133,13 @@ def glicapp(page):
 
             # Salvar a data e a taxa em um arquivo separado para o banco de dados
             ferramentas.criar_arquivo("base_historico.txt", f"{int(taxa1)}\n", metodo='a')
-            carregar_historico()
+            page.run_task(carregar_historico)
             
         except ValueError:
             result.value = "Valores inválidos!"
+            result.color = ft.Colors.RED
+            result.size = 30
+
             return
 
         
@@ -191,9 +196,66 @@ def glicapp(page):
     fsi = ft.TextField(label="FSI", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
     ric = ft.TextField(label="RIC", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
     meta = ft.TextField(label="Meta", value="", height=50,expand=True, keyboard_type=ft.KeyboardType.NUMBER,border_radius=32)
-    result = ft.TextField(label="Unidades de insulina", height=50,expand=True, read_only=True,border_radius=32)
     obs = ft.TextField(label="Observações", value="", height=50, keyboard_type=ft.KeyboardType.TEXT,text_size=15,width=page.width,border_radius=32)
+    
+    #result = ft.TextField( height=50,expand=True, read_only=True,border_radius=32,label_style=ft.TextStyle(weight=ft.FontWeight.BOLD,color=ft.Colors.GREEN),text_size=20,width=page.width)
+    result = ft.Text(value='', size=30, weight=ft.FontWeight.BOLD, color=ft.Colors.GREEN, text_align=ft.TextAlign.CENTER, selectable=True)
     carregar_RIC_FSI_META()
+
+    def atualizar_borda_fatores(container: ft.Container, expanded: bool):
+        cor_atual = ferramentas.bgcolor()
+        largura = 1
+
+        if expanded and cor_atual != ft.Colors.BLACK:
+            largura = 2
+
+        container.border = ft.Border.all(
+            largura,
+            cor_atual if expanded else ft.Colors.BLACK_87
+        )
+
+    def alerta_fatores():
+        if not meta.value or not fsi.value or not ric.value:
+            page.show_dialog(
+                ft.SnackBar(
+                    content=ft.Text("Por favor, preencha os campos de Meta, FSI e RIC antes de calcular."),
+                    bgcolor=ft.Colors.RED,
+                    open=True,
+                )
+            )
+            return True
+        else:
+            return False
+
+    fatores_container = ft.Container(
+        on_size_change=lambda e: atualizar_borda_fatores(
+            fatores_container,
+            e.control.content.expanded if hasattr(e.control.content, "expanded") else False
+        ),
+        bgcolor=ft.Colors.TRANSPARENT,
+        border_radius=32,
+        border=ft.Border.all(1, ft.Colors.BLACK_87),
+        padding=0,
+        theme=ft.Theme(
+            use_material3=False,
+            splash_color=ft.Colors.TRANSPARENT,
+            highlight_color=ft.Colors.TRANSPARENT,
+            hover_color=ft.Colors.TRANSPARENT,
+        ),
+        content=ft.ExpansionTile(
+            expanded=alerta_fatores(),
+            title=ft.Text("Fatores de cálculo", size=17),
+            controls_padding=10,
+            shape=ft.RoundedRectangleBorder(radius=32),
+            on_change=lambda e: atualizar_borda_fatores(fatores_container, e.control.expanded),
+            controls=[
+                ft.Column(
+                    [fsi, ric, meta]
+                )
+            ],
+        )
+    )
+    atualizar_borda_fatores(fatores_container, fatores_container.content.expanded)
 
     calcular = ft.ElevatedButton(
         style=ft.ButtonStyle(bgcolor=getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)),
@@ -202,7 +264,7 @@ def glicapp(page):
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             controls=[
                 ft.Icon(icon=ft.Icons.CALCULATE,color=ferramentas.brightness_text(page),size=25),
-                ft.Text('Calcular',size=20,expand=3,color=ferramentas.brightness_text(page), text_align=ft.TextAlign.CENTER),
+                ft.Text('Calcular dose',size=20,expand=3,color=ferramentas.brightness_text(page),weight=ft.FontWeight.BOLD, text_align=ft.TextAlign.CENTER),
                 ft.Icon(icon=ft.Icons.ARROW_FORWARD_IOS_ROUNDED,color=ft.Colors.TRANSPARENT,size=25),
             ]
         ),
@@ -210,12 +272,11 @@ def glicapp(page):
         width=page.width,
         height=50
         )
-    
     def toggle_sheet(e):
         sheet.open = not sheet.open
         page.update()
     sheet = ft.CupertinoBottomSheet(
-        ft.CupertinoActionSheet(
+        content=ft.CupertinoActionSheet(
             title=ft.Text("Ferramentas do Glicapp",size=15),
             cancel=ft.CupertinoActionSheetAction(
                 content=ft.Text("Cancelar"), on_click=toggle_sheet
@@ -309,14 +370,45 @@ def glicapp(page):
                                         ft.Container(
                                             alignment=ft.Alignment.CENTER,
                                             content=ft.Column(
+                                                scroll=ft.ScrollMode.AUTO,
                                                 alignment=ft.MainAxisAlignment.START,
                                                 controls=[
                                                     ft.Placeholder(color=ft.Colors.TRANSPARENT,height=5),
-                                                    ft.Row(controls=[taxa, carb]),
-                                                    ft.Row(controls=[fsi, ric]),
-                                                    ft.Row(controls=[meta, result]),            
-                                                    obs,
+                                                    
+                                                    ft.Column(
+                                                        controls=[
+                                                            taxa,
+                                                            carb,
+                                                            obs
+                                                        ]
+                                                    ),
+                                                    fatores_container,
                                                     calcular,
+                                                    ft.Container(
+                                                        
+                                                        bgcolor=ft.Colors.TRANSPARENT,
+                                                        border_radius=32,
+                                                        border=ft.Border.all(4, ferramentas.bgcolor()),
+                                                        width=page.width,
+                                                        height=170,
+                                                        padding=10,
+                                                        theme=ft.Theme(
+                                                            use_material3=False,
+                                                            splash_color=ft.Colors.TRANSPARENT,
+                                                            highlight_color=ft.Colors.TRANSPARENT,
+                                                            hover_color=ft.Colors.TRANSPARENT,  # opcional, tira o leve destaque no hover também
+                                                        ),
+                                                        content=ft.Column(
+                                                            alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                                            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                                                            controls=[
+                                                                ft.Text('Dose recomendada:',weight=ft.FontWeight.BOLD,size=17),
+                                                                result,
+                                                                ft.Text('Baseado nas taxas e nos carboidratos informados.',size=15,text_align=ft.TextAlign.CENTER),
+
+                                                            ]
+                                                        ),
+                                                    )
                                                 ]
                                             )
                                         ),
@@ -356,6 +448,5 @@ def glicapp(page):
                         ]
                     )
                 )
-    time.sleep(0.1) 
-    carregar_historico()
+    page.run_task(carregar_historico)
     page.update()
