@@ -72,8 +72,6 @@ O Glicapp utiliza a API USDA FoodData Central para obter dados nutricionais deta
 
 ## Informações Adicionais
 
-- **Repositório**: [Adicionar link do repositório aqui]
-- **Contato**: [Adicionar e-mail ou canal de contato]
 - **Referências**:
 
   - [USDA FoodData Central](https://fdc.nal.usda.gov/)
