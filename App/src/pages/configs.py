@@ -102,7 +102,7 @@ def configs(page):
                                         expand=False,
                                         margin=ft.Margin.only(top=0,left=0,right=0,bottom=0),
                                         
-                                        bgcolor=ft.Colors.with_opacity(0.9,ft.Colors.WHITE70),
+                                        bgcolor=ft.Colors.with_opacity(0.9,ft.Colors.WHITE_70),
                                         blur=(15,15),
                                         scale=0.95,
                                         
@@ -131,7 +131,7 @@ def configs(page):
             page.show_dialog(ft.SnackBar(content=ft.Text(f"O tema foi alterado com sucesso!"), open=True,bgcolor=ft.Colors.GREEN))
             page.update()
         def botoes_c(titulo,cor,funcao):
-            return ft.ElevatedButton(
+            return ft.Button(
             on_click=funcao,
             width=20, height=20,
             style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=20)),
@@ -233,7 +233,7 @@ def configs(page):
                     os.remove(arquivo)
             page.show_dialog(ft.SnackBar(ft.Text("Dados excluídos com sucesso!"), open=True, bgcolor=ft.Colors.GREEN))
             dialogo.open = False
-            page.go('/login')
+            page.navigate('/login')
             page.update()
 
         # Configuração do pop-up
@@ -265,7 +265,7 @@ def configs(page):
                 bright_options,
                 token_ia,
 
-                ft.ElevatedButton(
+                ft.Button(
                     content=ft.Row(
                         margin=ft.Margin.only(left=1,right=1),
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -279,7 +279,7 @@ def configs(page):
                     on_click=color_config,
                     height=50
                 ),
-                ft.ElevatedButton(
+                ft.Button(
                     content=ft.Row(
                         margin=ft.Margin.only(left=1,right=1),
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -292,7 +292,7 @@ def configs(page):
                     width=page.width,on_click=editar_dados,
                     height=50
                 ),
-                ft.ElevatedButton(
+                ft.Button(
                     content=ft.Row(
                         margin=ft.Margin.only(left=1,right=1),
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
@@ -303,11 +303,11 @@ def configs(page):
                         ]
                     ),
                     width=page.width,
-                    on_click=lambda _: page.go('/configuracoes/logs'),
+                    on_click=lambda _: page.navigate('/configuracoes/logs'),
                     height=50),
 
                 ft.Placeholder(expand=True, color=ft.Colors.TRANSPARENT),
-                ft.ElevatedButton(
+                ft.Button(
                     content=ft.Row(
                         margin=ft.Margin.only(left=1,right=1),
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,

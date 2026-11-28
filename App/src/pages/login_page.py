@@ -68,7 +68,7 @@ def login_page_1(page):
         dialog = ft.AlertDialog(bgcolor=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),barrier_color=ft.Colors.with_opacity(0.0,ft.Colors.WHITE),
             content=ft.Container(
                             blur=(15,15),
-                            bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
+                            bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE_70),
                             margin=ft.Margin.only(top=4,left=4,right=4,bottom=4),
                             border_radius=ft.BorderRadius.all(32),
                             expand=True,
@@ -88,7 +88,7 @@ def login_page_1(page):
                                     
                                     ft.Text('Ao continuar, você concorda com as política de uso e privacidade do Glicapp.',size=15,weight=ft.FontWeight.BOLD),
                                     ft.Column(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[
-                                        ft.Row(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[ft.ElevatedButton(style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=15)),content=ft.Text('Política de uso e privacidade'),icon=ft.Icons.LOCK_ROUNDED,height = 100,on_click=abrir_termos)]),
+                                        ft.Row(alignment=ft.MainAxisAlignment.CENTER,expand=True,controls=[ft.Button(style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=15)),content=ft.Text('Política de uso e privacidade'),icon=ft.Icons.LOCK_ROUNDED,height = 100,on_click=abrir_termos)]),
                                         ]),
                                     
                                     ft.Divider(height=1),
@@ -145,7 +145,7 @@ def login_page_1(page):
     aviso = ft.TextField(border_color=ft.Colors.TRANSPARENT,expand=True,multiline=True,read_only=True,value='Aviso Importante!\nO uso deste aplicativo sem recomendação médica ou sem os dados essenciais (RIC, FSI e META glicêmica) para contagem de carboidratos pode resultar em cálculos incorretos.\nConsulte sempre um profissional de saúde antes de utilizar o app.\n Os dados inseridos no aplicativo serão armazenados localmente e poderão ser utilizados para relatórios personalizados destinados ao acompanhamento profissional.',border_radius=20)
     
     #botões
-    prosseguir_btn = ft.ElevatedButton(icon=ft.Icons.ARROW_CIRCLE_RIGHT,content=ft.Text("Continuar"),width=300,on_click=confirmar)
+    prosseguir_btn = ft.Button(icon=ft.Icons.ARROW_CIRCLE_RIGHT,content=ft.Text("Continuar"),width=300,on_click=confirmar)
     linebtn = ft.Row(alignment=ft.MainAxisAlignment.CENTER,controls=[prosseguir_btn])
     
     #construção da página

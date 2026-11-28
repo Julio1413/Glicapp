@@ -95,7 +95,7 @@ def inicial (page):
                         #Container da ultima glicemia
                         ft.Container(
                             ink=True,
-                            on_click=lambda _:page.go('/controle'),
+                            on_click=lambda _:page.navigate('/controle'),
                             padding=15,
                             bgcolor=ferramentas.brightness(page),
                             width=page.width, height=160,
@@ -132,15 +132,15 @@ def inicial (page):
                         ft.Row(
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                             controls=[
-                                botoes_g("Controle do diabetes", ft.Icons.BLOODTYPE_ROUNDED, lambda _: page.go("/controle")),
-                                botoes_g('Histórico de extremos', ft.Icons.LOCAL_FIRE_DEPARTMENT, lambda _: page.go("/extremos")),
+                                botoes_g("Controle do diabetes", ft.Icons.BLOODTYPE_ROUNDED, lambda _: page.navigate("/controle")),
+                                botoes_g('Histórico de extremos', ft.Icons.LOCAL_FIRE_DEPARTMENT, lambda _: page.navigate("/extremos")),
                             ]
                         ),
                         ft.Row(
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                             controls=[
-                                botoes_g('Estatísticas', ft.Icons.INSIGHTS, lambda _: page.go("/estatisticas")),
-                                botoes_g('Relatório de glicemia', ft.Icons.DESCRIPTION_ROUNDED, lambda _: page.go("/relatorio")),
+                                botoes_g('Estatísticas', ft.Icons.INSIGHTS, lambda _: page.navigate("/estatisticas")),
+                                botoes_g('Relatório de glicemia', ft.Icons.DESCRIPTION_ROUNDED, lambda _: page.navigate("/relatorio")),
                             ]
                         ),
                         ft.Container(
@@ -150,7 +150,7 @@ def inicial (page):
                             height=50,
                             border_radius=32,
                             bgcolor=ferramentas.brightness(page),
-                            on_click=lambda _:page.go('/alimentos'),
+                            on_click=lambda _:page.navigate('/alimentos'),
                             content=ft.Row(
                                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                                 controls=[

@@ -84,13 +84,13 @@ def historico_refeicoes(page):
                             ft.Column(controls=alimentos, spacing=2, scroll=ft.ScrollMode.AUTO),
                             ft.Row(
                                 controls=[
-                                    ft.ElevatedButton(
+                                    ft.Button(
                                         "Remover",
                                         on_click=lambda e, r=refeicao: remover_refeicao(e, r, carregar_historico),
                                         icon=ft.Icons.DELETE_ROUNDED,bgcolor=ft.Colors.RED,
                                         expand=True,style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=22))
                                     ),
-                                    ft.ElevatedButton(
+                                    ft.Button(
                                         "Duplicar",
                                         on_click=lambda e, r=refeicao: duplicar_refeicao(e, r, carregar_historico),
                                         icon=ft.Icons.CONTENT_COPY_ROUNDED,
@@ -194,7 +194,7 @@ def info_nutri(page):
                             ft.Column(controls=alimentos, spacing=2, scroll=ft.ScrollMode.AUTO),
                             ft.Row(
                                 controls=[
-                                    ft.ElevatedButton(
+                                    ft.Button(
                                         "Remover",
                                         on_click=lambda e, r=refeicao: remover_refeicao(
                                             e, r, carregar_historico
@@ -206,7 +206,7 @@ def info_nutri(page):
                                             shape=ft.RoundedRectangleBorder(radius=22)
                                         ),
                                     ),
-                                    ft.ElevatedButton(
+                                    ft.Button(
                                         "Duplicar",
                                         on_click=lambda e, r=refeicao: duplicar_refeicao(
                                             e, r, carregar_historico
@@ -371,7 +371,7 @@ def info_nutri(page):
                         ft.Text(f'Carboidratos: {carbo}', selectable=True),
                         ft.Text(f'Proteínas: {proteina}', selectable=True),
                         ft.Text(f'Gorduras: {gordura}', selectable=True),
-                        ft.ElevatedButton("Adicionar à refeição", on_click=adicionar_refeicao_produto,icon=ft.Icons.ADD,width=page.width),
+                        ft.Button("Adicionar à refeição", on_click=adicionar_refeicao_produto,icon=ft.Icons.ADD,width=page.width),
                         ft.Divider(),
                     ])
                 )
@@ -405,7 +405,7 @@ def info_nutri(page):
             ft.Row(
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
-                    ft.ElevatedButton(
+                    ft.Button(
                         "Salvar refeição",
                         icon=ft.Icons.SAVE_ROUNDED,
                         height=50,

@@ -27,14 +27,14 @@ def brightness(page):
     if page.theme_mode == ft.ThemeMode.LIGHT:
         container_color = ft.Colors.WHITE
     else:
-        container_color = ft.Colors.BLACK87
+        container_color = ft.Colors.BLACK_87
     page.update()
     return container_color
 
 #cor para texto
 def brightness_text(page):
     if page.theme_mode == ft.ThemeMode.LIGHT:
-        text_color = ft.Colors.BLACK87
+        text_color = ft.Colors.BLACK_87
     else:
         text_color = ft.Colors.WHITE
     page.update()
@@ -140,7 +140,7 @@ def dialog(page,
         barrier_color=ft.Colors.with_opacity(0.5, ft.Colors.BLACK),
         content=ft.Container(
             blur=(10, 10),
-            bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE70),
+            bgcolor=ft.Colors.WHITE.with_opacity(0.2, ft.Colors.WHITE_70),
             margin=ft.Margin.only(top=6,left=4,right=4,bottom=4),
             border_radius=ft.BorderRadius.all(20),
             expand=True,

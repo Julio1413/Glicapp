@@ -257,7 +257,7 @@ def glicapp(page):
     )
     atualizar_borda_fatores(fatores_container, fatores_container.content.expanded)
 
-    calcular = ft.ElevatedButton(
+    calcular = ft.Button(
         style=ft.ButtonStyle(bgcolor=getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)),
         content=ft.Row(
             margin=ft.Margin.only(left=1,right=1),
@@ -292,7 +292,7 @@ def glicapp(page):
                     content=ft.Row(alignment=ft.MainAxisAlignment.START,controls=
                                     [ft.Icon(icon=ft.Icons.PICTURE_AS_PDF),
                                     ft.Text("Exportar para PDF", text_align=ft.TextAlign.CENTER, expand=True)]),
-                    on_click=lambda e: page.go('/relatorio'),
+                    on_click=lambda e: page.navigate('/relatorio'),
                 ),
             ],
         )

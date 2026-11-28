@@ -178,7 +178,7 @@ def hipoe(page):
             ft.Row(
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 controls=[
-                    ft.ElevatedButton(
+                    ft.Button(
                         style=ft.ButtonStyle(bgcolor=getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)),
                         content=ft.Row(
                             margin=ft.Margin.only(left=1,right=1),
@@ -192,7 +192,7 @@ def hipoe(page):
                         height=50,
                         expand=True,
                     ),
-                    ft.ElevatedButton(
+                    ft.Button(
                         style=ft.ButtonStyle(bgcolor=getattr(ft.Colors, ferramentas.ler_arquivo("page_bgcolor.txt").strip(), ft.Colors.BLACK)),
                         content=ft.Row(
                             margin=ft.Margin.only(left=1,right=1),

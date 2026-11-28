@@ -610,7 +610,7 @@ def relatorio(page):
                         alignment=ft.MainAxisAlignment.START,
                         controls=[CarregarRelatorio()]
                         ),
-                    ft.ElevatedButton(
+                    ft.Button(
                         height=50,
                         on_click=lambda _:gerar_relatorio_glicemico(
                             nome=ferramentas.ler_arquivo('nome.txt').strip(),
